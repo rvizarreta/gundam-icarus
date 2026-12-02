@@ -25,11 +25,12 @@
     tree: "events/full/sideband"
     filePathList:
       - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
-    nominalWeightFormula: "((ppfx_cv_weight) * (2.36124e+19/7.178390e20))" #2.21627e+19/1.471115e+20
+    # sideband uses the full unblinded sample (2.1433e20 POT); signal region stays on the 10% sample (2.36124e19 POT)
+    nominalWeightFormula: "((ppfx_cv_weight) * (2.1433e+20/7.178390e20))"
   data:
-    # data from the same MC
+    # full unblinded on-beam data
     - name: "FakeDataFromMC_sideband"
-      tree: "events/onbeam/sideband"
+      tree: "events/onbeam_unblinded_full/sideband"
       nominalWeightFormula: "(1.0)"
       filePathList:
       - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"

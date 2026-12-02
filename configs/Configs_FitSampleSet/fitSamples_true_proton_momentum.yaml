@@ -6,7 +6,7 @@ fitSampleList:
     selectionCuts: ""
 
     dataSets: ["ICARUS_NuMI_1muNp0pi_signal"]
-    parameterSetName: "Template Parameter true_leading_proton_momentum"
+    parameterSetName: "Template Parameter true_leading_primary_proton_momentum"
     yAxis: "#frac{d #sigma}{d p_{p}} #frac{cm^{2}}{(GeV/c) Ar}"
     normaliseParameterList:
       - name: "Constant flux"

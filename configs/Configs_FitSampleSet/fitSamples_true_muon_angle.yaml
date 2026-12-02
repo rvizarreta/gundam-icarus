@@ -6,7 +6,7 @@ fitSampleList:
     selectionCuts: ""
 
     dataSets: ["ICARUS_NuMI_1muNp0pi_signal"]
-    parameterSetName: "Template Parameter true_leading_muon_cos_theta_mu"
+    parameterSetName: "Template Parameter true_leading_primary_muon_cos_theta_mu"
     yAxis: "#frac{d #sigma}{d cos#theta_{#mu}} #frac{cm^{2}}{Ar}"
     normaliseParameterList:
       - name: "Constant flux"

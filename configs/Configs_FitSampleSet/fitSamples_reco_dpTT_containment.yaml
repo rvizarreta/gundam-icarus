@@ -1,0 +1,24 @@
+# Combined (contained + exiting) cross section, simultaneous 4-sample fit.
+# NOTE: no dedicated sideband binning exists for dpTT; sideband samples reuse the signal-region reco bins
+# (same containment class). Swap the two sideband 'binning' lines if sideband files are produced.
+fitSampleList:
+  - name: "selection_reco_dpTT_contained"
+    isEnabled: true
+    binning: "${GUNDAM_CONFIG_DIR}/binnings/binning_reco_dpTT_lp_contained.txt"
+    selectionCuts: "cut_type==1 && reco_leading_primary_muon_containment==1"
+    dataSets: ["ICARUS_NuMI_1muNp0pi_selection", "ICARUS_NuMI_1muNp0pi_cosmics"]
+  - name: "selection_reco_dpTT_exiting"
+    isEnabled: true
+    binning: "${GUNDAM_CONFIG_DIR}/binnings/binning_reco_dpTT_lp_exiting.txt"
+    selectionCuts: "cut_type==1 && reco_leading_primary_muon_containment==0"
+    dataSets: ["ICARUS_NuMI_1muNp0pi_selection", "ICARUS_NuMI_1muNp0pi_cosmics"]
+  - name: "sideband_reco_dpTT_contained"
+    isEnabled: true
+    binning: "${GUNDAM_CONFIG_DIR}/binnings/binning_reco_dpTT_lp_contained.txt"
+    selectionCuts: "cut_type==1 && reco_leading_primary_muon_containment==1"
+    dataSets: ["ICARUS_NuMI_1muNp0pi_sideband", "ICARUS_NuMI_1muNp0pi_cosmics_sideband"]
+  - name: "sideband_reco_dpTT_exiting"
+    isEnabled: true
+    binning: "${GUNDAM_CONFIG_DIR}/binnings/binning_reco_dpTT_lp_exiting.txt"
+    selectionCuts: "cut_type==1 && reco_leading_primary_muon_containment==0"
+    dataSets: ["ICARUS_NuMI_1muNp0pi_sideband", "ICARUS_NuMI_1muNp0pi_cosmics_sideband"]

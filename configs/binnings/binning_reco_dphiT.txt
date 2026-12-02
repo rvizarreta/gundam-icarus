@@ -1,4 +1,4 @@
-variables: reco_dphiT_deg reco_dphiT_deg
+variables: reco_dphiT_lp_deg reco_dphiT_lp_deg
 0.000000 5.100000
 5.100000 11.000000
 11.000000 17.100000

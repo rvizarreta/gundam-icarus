@@ -1,3 +1,4 @@
+# UPDATED (Phase II unblinding): contained-muon-only cross section, p_mu < 0.8 GeV/c; see fitSamples_*_containedOnly.yaml
 # Config for gundamToyGenerator: dalphaT real data, containment-split (contained/exiting) simultaneous fit.
 # Mirrors RunConfigs/dpT/RealData_Containment/config_ToyGenerator_RealData_dpT.yaml (BarlowLLH).
 #outputFolder: "${GUNDAM_CONFIG_DIR}/output/"
@@ -19,8 +20,8 @@ fitterEngineConfig:
     # dataSetManager
     propagatorConfig:
       parametersManagerConfig:
-        parameterSetList: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSetList/parameterSetList_true_dalphaT_deg.yaml"
-      fitSampleSetConfig: "${GUNDAM_CONFIG_DIR}/Configs_FitSampleSet/fitSamples_reco_dalphaT_deg_containment.yaml"
+        parameterSetList: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSetList/parameterSetList_true_dalphaT_deg_containedOnly.yaml"
+      fitSampleSetConfig: "${GUNDAM_CONFIG_DIR}/Configs_FitSampleSet/fitSamples_reco_dalphaT_deg_containedOnly.yaml"
 
       showEventBreakdown: true
       debugPrintLoadedEvents: true

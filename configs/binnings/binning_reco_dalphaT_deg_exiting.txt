@@ -1,4 +1,4 @@
-variables: reco_dalphaT_deg reco_dalphaT_deg
+variables: reco_dalphaT_lp_deg reco_dalphaT_lp_deg
 0.000000 20.50650
 20.50650 49.50000
 49.50000 69.34560

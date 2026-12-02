@@ -23,7 +23,7 @@ varDictionnaries:
       - { value: 10, title: "In-time cosmics", color: 880 }
 
 histogramsDefinition:
-  - varToPlot: "reco_dalphaT_deg"
+  - varToPlot: "reco_dalphaT_lp_deg"
     splitVars: ["category"]
     useSampleBinning: true
     rescaleAsBinWidth: true

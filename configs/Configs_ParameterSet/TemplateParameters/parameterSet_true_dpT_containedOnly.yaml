@@ -1,0 +1,19 @@
+name: Template Parameter true_dpT_lp_genie contained
+isEnabled: true
+
+printDialSetsSummary: true
+
+nominalStepSize: 0.1
+useOnlyOneParameterPerEvent: true
+
+dialSetDefinitions:
+  - name: Template Parameter true_dpT_lp_genie contained  dialSetDefinitions
+    # 'applyOnDataSets' can take a list or a wildcard
+    applyOnDataSets: ["*"]
+    parametersBinningPath: "${GUNDAM_CONFIG_DIR}/binnings/binning_true_dpT_contained.txt"
+    applyCondition: "(([category]==0) || ([category]==1) || ([category]==2)) && ([true_leading_primary_muon_momentum]<0.8)"
+    printDialsSummary: true
+
+# parameterLimits:
+#   minValue: 0.
+#   maxValue: 3.0

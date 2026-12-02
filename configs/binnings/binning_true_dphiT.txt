@@ -1,4 +1,4 @@
-variables: true_dphiT_deg true_dphiT_deg
+variables: true_dphiT_lp_deg true_dphiT_lp_deg
 0.000000 11.000000
 11.000000 26.000000
 26.000000 46.000000

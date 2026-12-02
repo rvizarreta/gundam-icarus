@@ -23,7 +23,7 @@ varDictionnaries:
       - { value: 10, title: "In-time cosmics", color: 880 }
 
 histogramsDefinition:
-  - varToPlot: "reco_leading_proton_momentum"
+  - varToPlot: "reco_leading_primary_proton_momentum"
     splitVars: ["category"]
     useSampleBinning: true
     rescaleAsBinWidth: true

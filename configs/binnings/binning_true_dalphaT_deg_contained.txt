@@ -1,4 +1,4 @@
-variables: true_dalphaT_deg true_dalphaT_deg
+variables: true_dalphaT_lp_deg true_dalphaT_lp_deg
 0.000000 37.00000
 37.00000 70.00000
 70.00000 98.00000

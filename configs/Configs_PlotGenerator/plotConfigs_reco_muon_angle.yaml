@@ -23,7 +23,7 @@ varDictionnaries:
       - { value: 10, title: "In-time cosmics", color: 880 }
 
 histogramsDefinition:
-  - varToPlot: "reco_leading_muon_cos_theta_mu"
+  - varToPlot: "reco_leading_primary_muon_cos_theta_mu"
     splitVars: ["category"]
     useSampleBinning: true
     rescaleAsBinWidth: true

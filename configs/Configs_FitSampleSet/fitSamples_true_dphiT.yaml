@@ -1,0 +1,20 @@
+fitSampleList:
+  - name: "True_dphiT_XS"
+    isEnabled: true
+    binning: "${GUNDAM_CONFIG_DIR}/binnings/binning_true_dphiT.txt"
+
+    selectionCuts: ""
+
+    dataSets: ["ICARUS_NuMI_1muNp0pi_signal"]
+    parameterSetName: "Template Parameter true_dphiT_deg"
+    yAxis: "#frac{d #sigma}{d #delta #phi_{T}} #frac{cm^{2}}{deg Ar}"
+    normaliseParameterList:
+      - name: "Constant flux"
+        isEnabled: true
+
+        meanValue: 5.191500e+11 # (numu+numubar)/cm², same value as fitSamples_true_dpT.yaml (observable independent)
+        stdDev: 5.78333e+10   # 11.14% of meanValue (Howard technote: 11.01% hadron production (+) 1.72% beam focusing)
+
+      - name: "Number of targets"
+        meanValue: 4.721444e+30
+        stdDev: 9.4281120e+27

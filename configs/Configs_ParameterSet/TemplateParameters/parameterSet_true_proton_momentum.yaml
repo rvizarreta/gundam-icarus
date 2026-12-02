@@ -1,4 +1,4 @@
-name: Template Parameter true_leading_proton_momentum
+name: Template Parameter true_leading_primary_proton_momentum
 isEnabled: true
 
 printDialSetsSummary: true
@@ -7,7 +7,7 @@ nominalStepSize: 0.1
 useOnlyOneParameterPerEvent: true
 
 dialSetDefinitions:
-  - name: Template Parameter true_leading_proton_momentum  dialSetDefinitions
+  - name: Template Parameter true_leading_primary_proton_momentum  dialSetDefinitions
     # 'applyOnDataSets' can take a list or a wildcard
     applyOnDataSets: ["*"]
     parametersBinningPath: "${GUNDAM_CONFIG_DIR}/binnings/binning_true_proton_momentum.txt"

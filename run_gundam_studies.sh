@@ -535,6 +535,50 @@ study_opening_angle_RealData() {
       -n 1000
 }
 
+# --- Wiki page: dpTT | Real Data ---
+study_dpTT_RealData() {
+  step "dpTT_RealData/fit" \
+    gundamFitter -c RunConfigs/dpTT/RealData_Containment/config_Fitter_RealData_dpTT.yaml -o real_containment_dpTT.root || return 1
+  step "dpTT_RealData/xsec" \
+    gundamCalcXsec -c RunConfigs/dpTT/RealData_Containment/config_CalcXSec_RealData_dpTT.yaml -f real_containment_dpTT.root -n 10000 -o real_containment_XSec_dpTT.root --use-bf-as-xsec --TurnRecoOnlyOff
+  step "dpTT_RealData/prefit" \
+    gundamToyGenerator -c RunConfigs/dpTT/RealData_Containment/config_ToyGenerator_RealData_dpTT.yaml \
+      -f real_containment_dpTT.root \
+      -o prefit_real_containment_dpTT.root \
+      -s 1  -t 8 \
+      --use-prefit \
+      -n 1000
+  step "dpTT_RealData/postfit" \
+    gundamToyGenerator -c RunConfigs/dpTT/RealData_Containment/config_ToyGenerator_RealData_dpTT.yaml \
+      -f real_containment_dpTT.root \
+      -o postfit_real_containment_dpTT.root \
+      -s 1  -t 8 \
+      --use-bf \
+      -n 1000
+}
+
+# --- Wiki page: dphiT | Real Data ---
+study_dphiT_RealData() {
+  step "dphiT_RealData/fit" \
+    gundamFitter -c RunConfigs/dphiT/RealData_Containment/config_Fitter_RealData_dphiT.yaml -o real_containment_dphiT.root || return 1
+  step "dphiT_RealData/xsec" \
+    gundamCalcXsec -c RunConfigs/dphiT/RealData_Containment/config_CalcXSec_RealData_dphiT.yaml -f real_containment_dphiT.root -n 10000 -o real_containment_XSec_dphiT.root --use-bf-as-xsec --TurnRecoOnlyOff
+  step "dphiT_RealData/prefit" \
+    gundamToyGenerator -c RunConfigs/dphiT/RealData_Containment/config_ToyGenerator_RealData_dphiT.yaml \
+      -f real_containment_dphiT.root \
+      -o prefit_real_containment_dphiT.root \
+      -s 1  -t 8 \
+      --use-prefit \
+      -n 1000
+  step "dphiT_RealData/postfit" \
+    gundamToyGenerator -c RunConfigs/dphiT/RealData_Containment/config_ToyGenerator_RealData_dphiT.yaml \
+      -f real_containment_dphiT.root \
+      -o postfit_real_containment_dphiT.root \
+      -s 1  -t 8 \
+      --use-bf \
+      -n 1000
+}
+
 ALL_STUDIES=(
   dpT_Asimov dpT_LQCD dpT_MEC dpT_MINERvA dpT_Pion dpT_Q2
   dpT_QE dpT_QE_dpT dpT_QE_Pp dpT_RES dpT_RES_dpT
@@ -542,7 +586,7 @@ ALL_STUDIES=(
   muon_angle_Asimov proton_momentum_Asimov opening_angle_Asimov
 )
 REAL_STUDIES=(
-  dpT_RealData dalphaT_RealData muon_angle_RealData proton_momentum_RealData opening_angle_RealData
+  dpT_RealData dalphaT_RealData dpTT_RealData dphiT_RealData muon_angle_RealData proton_momentum_RealData opening_angle_RealData
 )
 FAKE_STUDIES=("${ALL_STUDIES[@]}")
 ALL_STUDIES+=("${REAL_STUDIES[@]}")

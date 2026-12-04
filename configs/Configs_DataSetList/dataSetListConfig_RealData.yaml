@@ -37,23 +37,27 @@
 
 ## In-time cosmics from offbeam data. Prediction-only: the onbeam data above
 ## already contains cosmics, so these entries have no "data" block.
-## Scale = Livetime[onbeam] / Livetime[offbeam] = 483958 / 50788498 = 9.5289e-3
-#- name: "ICARUS_NuMI_1muNp0pi_cosmics"
-#  isEnabled: false
-#  showSelectedEventCount: true
-#
-#  mc:
-#    tree: "events/offbeam/selected"
-#    filePathList:
-#      - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
-#    nominalWeightFormula: "(483958.0/50788498.0)"
-#
-#- name: "ICARUS_NuMI_1muNp0pi_cosmics_sideband"
-#  isEnabled: false
-#  showSelectedEventCount: true
-#
-#  mc:
-#    tree: "events/offbeam/sideband"
-#    filePathList:
-#      - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
-#    nominalWeightFormula: "(483958.0/50788498.0)"
+## Scale = Livetime[onbeam] / Livetime[offbeam]. Livetime is counted in beam spills;
+## 483958 spills <-> 2.36124e19 POT (10% sample, ~4.9e13 POT/spill), 50788498 = offbeam spills.
+## Signal region (10% sample): 483958 / 50788498 = 9.5289e-3
+## Sideband (full unblinded, 2.1433e20 POT): the same ratio scaled by the POT ratio
+## 2.1433e20/2.36124e19 = 9.077 (assumes livetime proportional to POT) -> 8.649e-2
+- name: "ICARUS_NuMI_1muNp0pi_cosmics"
+  isEnabled: true
+  showSelectedEventCount: true
+
+  mc:
+    tree: "events/offbeam/selected"
+    filePathList:
+      - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
+    nominalWeightFormula: "(483958.0/50788498.0)"
+
+- name: "ICARUS_NuMI_1muNp0pi_cosmics_sideband"
+  isEnabled: true
+  showSelectedEventCount: true
+
+  mc:
+    tree: "events/offbeam/sideband"
+    filePathList:
+      - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
+    nominalWeightFormula: "((483958.0*(2.1433e+20/2.36124e+19))/50788498.0)"

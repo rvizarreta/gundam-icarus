@@ -191,6 +191,7 @@ def plot_both_matrices(
     annotate=False,
     annotate_threshold=0.3,
     group_order=None,
+    show_group_boundaries=False,
 ):
     """
     Plot the covariance and correlation matrices stacked vertically.
@@ -257,6 +258,7 @@ def plot_both_matrices(
 
     # ── Optional reordering by ParameterSet group (no visual grouping,
     #    just a permutation of rows/columns) ────────────────────────────────
+    group_sorted = None
     if group_order is not None:
         raw_labels_full = _extract_raw_labels(cov_hist, n_full)
         group_full = [_group_prefix(rl) for rl in raw_labels_full]
@@ -275,6 +277,7 @@ def plot_both_matrices(
         cov_full    = cov_full[np.ix_(perm, perm)]
         corr_full   = corr_full[np.ix_(perm, perm)]
         labels_full = [labels_full[i] for i in perm]
+        group_sorted = [group_full[i] for i in perm]
 
     # ── Apply bin range slice ─────────────────────────────────────────────────
     if bin_range is not None:
@@ -355,6 +358,20 @@ def plot_both_matrices(
                     )
 
     _format_axes(ax_corr, label_name)
+
+    # ── Optional lines between ParameterSet groups (needs group_order) ──────
+    if show_group_boundaries:
+        if group_sorted is None:
+            print("show_group_boundaries ignored: it needs group_order.")
+        else:
+            offset = bin_range[0] if bin_range is not None else 0
+            for k in range(1, len(group_sorted)):
+                if group_sorted[k] != group_sorted[k - 1]:
+                    pos = k - offset - 0.5
+                    if -0.5 < pos < n - 0.5:
+                        for ax in (ax_cov, ax_corr):
+                            ax.axhline(pos, color="black", lw=0.8)
+                            ax.axvline(pos, color="black", lw=0.8)
 
     # ── Title on both panels ─────────────────────────────────────────────────
     if title_line1:

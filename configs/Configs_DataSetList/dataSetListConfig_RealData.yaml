@@ -1,3 +1,4 @@
+## MC POT = 7.095833928884415e+20, the CORRECTED POT used in the medulla dpT.toml (override_exposure).
 - name: "ICARUS_NuMI_1muNp0pi_selection"
   isEnabled: true
   selectedDataEntry: "FakeDataFromMC"
@@ -7,7 +8,7 @@
     tree: "events/full/selected"
     filePathList:
       - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
-    nominalWeightFormula: "((ppfx_cv_weight) * (2.36124e+19/7.178390e20))" #2.21627e+19/1.471115e+20
+    nominalWeightFormula: "((ppfx_cv_weight) * (2.36124e+19/7.095833928884415e+20))" #2.21627e+19/1.471115e+20
   data:
     # data from the same MC
     - name: "FakeDataFromMC"
@@ -26,7 +27,7 @@
     filePathList:
       - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
     # sideband uses the full unblinded sample (2.1433e20 POT); signal region stays on the 10% sample (2.36124e19 POT)
-    nominalWeightFormula: "((ppfx_cv_weight) * (2.1433e+20/7.178390e20))"
+    nominalWeightFormula: "((ppfx_cv_weight) * (2.1433e+20/7.095833928884415e+20))"
   data:
     # full unblinded on-beam data
     - name: "FakeDataFromMC_sideband"
@@ -78,6 +79,88 @@
     # zero weight: the onbeam data already contains the cosmics
     - name: "ZeroData_cosmics_sideband"
       tree: "events/offbeam/sideband"
+      nominalWeightFormula: "(0.0)"
+      filePathList:
+      - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
+
+## "Others" (medulla categories 9 and 11). Same rule as the cosmics: every dataset needs a real
+## selectedDataEntry (zero-weight data entry), otherwise the fit falls back to Asimov data.
+## nonmatched = cosmic muons in the MC (medulla category 9); weight = POT scale only,
+## ppfx_cv_weight is not filled in these trees.
+## rock = rock muons (medulla category 11); POT of the rock sample = 1.7066936623234548e19
+## (events/rock/POT). The cos(theta_LTYD) > 0.06 cut is the one medulla applies to the rock
+## sample in dpT.toml (presel).
+
+- name: "ICARUS_NuMI_1muNp0pi_nonmatched"
+  isEnabled: true
+  selectedDataEntry: "ZeroData_nonmatched"
+  showSelectedEventCount: true
+
+  mc:
+    tree: "events/full/selected_nonmatched"
+    filePathList:
+      - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
+    nominalWeightFormula: "(2.36124e+19/7.095833928884415e+20)"
+  data:
+    # zero weight: the onbeam data already contains these events
+    - name: "ZeroData_nonmatched"
+      tree: "events/full/selected_nonmatched"
+      nominalWeightFormula: "(0.0)"
+      filePathList:
+      - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
+
+- name: "ICARUS_NuMI_1muNp0pi_nonmatched_sideband"
+  isEnabled: true
+  selectedDataEntry: "ZeroData_nonmatched_sideband"
+  showSelectedEventCount: true
+
+  mc:
+    tree: "events/full/sideband_nonmatched"
+    filePathList:
+      - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
+    nominalWeightFormula: "(2.1433e+20/7.095833928884415e+20)"
+  data:
+    # zero weight: the onbeam data already contains these events
+    - name: "ZeroData_nonmatched_sideband"
+      tree: "events/full/sideband_nonmatched"
+      nominalWeightFormula: "(0.0)"
+      filePathList:
+      - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
+
+- name: "ICARUS_NuMI_1muNp0pi_rock"
+  isEnabled: true
+  selectedDataEntry: "ZeroData_rock"
+  showSelectedEventCount: true
+
+  mc:
+    tree: "events/rock/selected"
+    filePathList:
+      - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
+    selectionCutFormula: "(reco_longest_track_start_dir_y/sqrt(reco_longest_track_start_dir_x*reco_longest_track_start_dir_x+reco_longest_track_start_dir_y*reco_longest_track_start_dir_y+reco_longest_track_start_dir_z*reco_longest_track_start_dir_z))>0.06"
+    nominalWeightFormula: "(2.36124e+19/1.7066936623234548e+19)"
+  data:
+    # zero weight: the onbeam data already contains the rock muons
+    - name: "ZeroData_rock"
+      tree: "events/rock/selected"
+      nominalWeightFormula: "(0.0)"
+      filePathList:
+      - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
+
+- name: "ICARUS_NuMI_1muNp0pi_rock_sideband"
+  isEnabled: true
+  selectedDataEntry: "ZeroData_rock_sideband"
+  showSelectedEventCount: true
+
+  mc:
+    tree: "events/rock/sideband"
+    filePathList:
+      - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
+    selectionCutFormula: "(reco_longest_track_start_dir_y/sqrt(reco_longest_track_start_dir_x*reco_longest_track_start_dir_x+reco_longest_track_start_dir_y*reco_longest_track_start_dir_y+reco_longest_track_start_dir_z*reco_longest_track_start_dir_z))>0.06"
+    nominalWeightFormula: "(2.1433e+20/1.7066936623234548e+19)"
+  data:
+    # zero weight: the onbeam data already contains the rock muons
+    - name: "ZeroData_rock_sideband"
+      tree: "events/rock/sideband"
       nominalWeightFormula: "(0.0)"
       filePathList:
       - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"

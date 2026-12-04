@@ -587,11 +587,16 @@ def plot_gundam_stacked(
             6: ('Other CC', '#FFD100'),
             7: ('Other CC', '#FFD100'),
             8: (r'$\nu$ NC', '#CC0000'),
+            # Others = medulla categories 9 (unmatched MC) and 11 (off-beam + rock); in the
+            # GUNDAM trees these are 9 (unmatched MC) and 10 (off-beam, rock). Same label and
+            # colour, so _render_gundam_stacked sums them into one legend entry.
+            9: ('Others', '#FF69B4'),
             10: ('Others', '#FF69B4'),
+            11: ('Others', '#FF69B4'),
         }
     # Default stack order (backgrounds first, signal last)
     if stack_order is None:
-        stack_order = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
+        stack_order = [11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0]
 
     if title is None:
         fit_word = 'PREFIT' if fit_type in ('prefit', 'pre-fit') else 'POSTFIT'

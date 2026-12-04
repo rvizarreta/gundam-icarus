@@ -183,6 +183,20 @@ def _hist_stat_error(hist):
     return np.asarray(hist.errors())
 
 
+def count_events_outside_range(file_path, tree_name, variable, x_range, cuts):
+    """Number of events passing `cuts` whose `variable` lies outside [x_range[0], x_range[1]).
+
+    The GUNDAM histograms in the output files only hold the plotted bins, so the events in the
+    overflow (and underflow) bin of the sample binning are not in them. `cuts` is a list of
+    expressions (uproot syntax), combined with AND.
+    """
+    import uproot
+    tree = uproot.open(file_path)[tree_name]
+    cut = ' & '.join(f'({c})' for c in cuts) if cuts else None
+    x = tree.arrays([variable], cut=cut, library='np')[variable]
+    return int(((x < x_range[0]) | (x >= x_range[1])).sum())
+
+
 def _load_gundam_stacked(postfit_file_path, fitterengine_file_path, fit_type, sample_name,
                          variable_name, cov_bin_range, categories_config, is_data):
     """Read the category histograms, the data and the covariance from the GUNDAM output."""
@@ -373,7 +387,7 @@ def _render_gundam_stacked(inp, categories_config, stack_order, fit_type, is_dat
 
     # Data points (bins without data are left out).
     data_mask = data_values > 0
-    data_label = f'Data ({float((data_values * bin_widths).sum()):.0f} events)'
+    data_label = f"Data ({float((data_values * bin_widths).sum()) + inp.get('data_overflow', 0):.0f} events)"
     ax.errorbar(bin_centers[data_mask], data_values[data_mask],
                 xerr=(bin_widths / 2)[data_mask], yerr=data_errors[data_mask],
                 fmt='o', markersize=6, markerfacecolor='black', markeredgecolor='black',
@@ -528,6 +542,7 @@ def plot_gundam_stacked(
     text_block_scale=0.85,
     title_n_lines=None,
     mc_stat_weight=None,
+    data_overflow_source=None,
 ):
     """
     Stacked prediction from a GUNDAM output with the data overlaid and a
@@ -605,6 +620,16 @@ def plot_gundam_stacked(
 
     inp = _load_gundam_stacked(postfit_file_path, fitterengine_file_path, fit_type, sample_name,
                                variable_name, cov_bin_range, categories_config, is_data)
+
+    # Data events outside the plotted range (overflow bin of the sample binning). Only the
+    # "Data (N events)" legend label includes them, as in the medulla plots; the prediction
+    # label, the ratio panel and the chi2 use the plotted bins only.
+    inp['data_overflow'] = 0
+    if data_overflow_source is not None:
+        _e = np.asarray(inp['bin_edges'], dtype=float)
+        inp['data_overflow'] = count_events_outside_range(
+            data_overflow_source['file'], data_overflow_source['tree'],
+            data_overflow_source['variable'], (_e[0], _e[-1]), data_overflow_source.get('cuts'))
 
     if mc_stat_weight is not None:
         _f = float(mc_stat_weight) ** 0.5

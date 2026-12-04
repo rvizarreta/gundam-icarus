@@ -1,3 +1,5 @@
+from matplotlib.legend_handler import HandlerErrorbar
+from matplotlib.container import ErrorbarContainer
 import numpy as np
 
 def _read_nuisflat_dir(file_dir, generator_name, branches, signal_expr,
@@ -335,7 +337,7 @@ def _all_panels(fig, ax):
     return panels
 
 
-def _tighten_ylim(ax, headroom=1.12):
+def _tighten_ylim(ax, headroom=1.12, new_hi=None):
     """
     Shrink the y-range to just above the tallest drawn point.
 
@@ -365,23 +367,290 @@ def _tighten_ylim(ax, headroom=1.12):
             if seg.size:
                 _bump(np.nanmax(seg[:, 1]))
 
-    if ymax is None or ymax <= 0:
-        return
+    if new_hi is None:
+        if ymax is None or ymax <= 0:
+            return
+        new_hi = ymax * headroom
 
     old_lo, old_hi = ax.get_ylim()
-    new_hi = ymax * headroom
     ax.set_ylim(0, new_hi)
 
-    # Header text (ICARUS/POT labels) is placed in DATA coordinates just above
-    # the old y-limit, so it has to follow the limit down or it floats away
-    # from the axes. Anything anchored at/above the old top is moved.
+    # Header text (ICARUS/POT labels) is placed in DATA coordinates just above the old
+    # y-limit, so it has to follow the limit down or it floats away from the axes.
+    # Anything anchored at/above the old top is moved, keeping the same fraction of the
+    # axes height above the top as before.
+    #
+    # The header of the histogram-style plots is made of annotations: a few are anchored
+    # in data coordinates (the ICARUS word, the second line) and the rest (the DATA box
+    # and the text after it) are anchored to the previous annotation, so only the data-
+    # anchored ones need to move. For an annotation the data anchor is .xy; the text
+    # position .xyann follows it unless it is an offset (e.g. 'offset points').
+    from matplotlib.text import Annotation
     old_span = old_hi - old_lo
+    new_span = new_hi - 0.0
+
+    def _moved(y):
+        return new_hi + (y - old_hi) / old_span * new_span
+
     for txt in ax.texts:
-        if txt.get_transform() is not ax.transData:
+        if isinstance(txt, Annotation):
+            if txt.xycoords != 'data':
+                continue
+            x, y = txt.xy
+            if y < old_hi - 0.02 * old_span:
+                continue
+            txt.xy = (x, _moved(y))
+            if txt.anncoords == 'data':
+                xt, yt = txt.xyann
+                txt.xyann = (xt, _moved(yt))
+        else:
+            if txt.get_transform() is not ax.transData:
+                continue
+            x, y = txt.get_position()
+            if y >= old_hi - 0.02 * old_span:
+                txt.set_position((x, _moved(y)))
+
+
+class _MarkerOnlyErrorbarHandler(HandlerErrorbar):
+    """Legend handle for data points drawn with ax.errorbar: thin cross (error bars) with
+    the marker on top, so the marker shape is not hidden by thick bars and caps."""
+    def create_artists(self, *args, **kwargs):
+        arts = list(super().create_artists(*args, **kwargs))
+        # Bars and caps as in the plotted data, with the marker drawn last (on top), so the dot stays
+        # visible at the center of the cross.
+        is_dot = lambda a: hasattr(a, 'get_marker') and a.get_marker() == 'o'
+        for a in arts:
+            if is_dot(a):
+                continue
+            if hasattr(a, 'set_markersize'):      # caps: same size and thickness as the data points
+                a.set_markersize(6)
+                a.set_markeredgewidth(1.5)
+            if hasattr(a, 'set_linewidth'):
+                a.set_linewidth(1.5)
+        return [a for a in arts if not is_dot(a)] + [a for a in arts if is_dot(a)]
+
+
+
+def _content_top_in_x_range(ax, x0, x1):
+    """
+    Highest y (data units) reached by anything drawn in ax (curves, data points, error
+    bars) between x0 and x1. Segments that only cross the range count too.
+    """
+    best = -np.inf
+
+    def _consider(xs, ys, as_points):
+        nonlocal best
+        xs = np.asarray(xs, dtype=float); ys = np.asarray(ys, dtype=float)
+        ok = np.isfinite(xs) & np.isfinite(ys)
+        xs, ys = xs[ok], ys[ok]
+        if xs.size == 0:
+            return
+        if as_points or xs.size == 1:
+            m = (xs >= x0) & (xs <= x1)
+            if m.any():
+                best = max(best, ys[m].max())
+            return
+        for k in range(xs.size - 1):
+            if max(xs[k], xs[k + 1]) >= x0 and min(xs[k], xs[k + 1]) <= x1:
+                best = max(best, ys[k], ys[k + 1])
+
+    for line in ax.get_lines():
+        xs, ys = line.get_data()
+        only_markers = line.get_linestyle() in ('None', '', ' ')
+        _consider(xs, ys, only_markers)
+    for coll in ax.collections:
+        get_segments = getattr(coll, 'get_segments', None)
+        if get_segments is None:
             continue
-        x, y = txt.get_position()
-        if y >= old_hi - 0.02 * old_span:
-            txt.set_position((x, new_hi + 0.01 * new_hi))
+        for seg in get_segments():
+            seg = np.asarray(seg, dtype=float)
+            if seg.ndim == 2 and seg.shape[0] >= 1:
+                _consider(seg[:, 0], seg[:, 1], False)
+    return best
+
+
+def _draw_legend_table(ax, fontsize=8, min_fontsize=5.5, table_bg='white'):
+    """
+    Legend inside the axes (upper right) made of the data entry (marker with error bars)
+    followed by a table of the overlaid models with three columns: generator,
+    chi2/ndof and p-value. Rebuilt from ax._table_entries at every call, so each overlay
+    adds one row.
+
+    The axes are not resized: the table takes the free space at the top right. The font
+    is reduced from `fontsize` down to `min_fontsize` until the table does not cover any
+    data point, error bar or curve; if even the smallest does not fit, it is drawn at
+    `min_fontsize` anyway and a warning is printed. Everything is laid out in points, so
+    the table scales with the figure when it is saved at another dpi.
+    """
+    import contextlib
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+    try:
+        from src.plot_gundam_stacked import _STYLE_RC
+    except ImportError:
+        try:
+            from plot_gundam_stacked import _STYLE_RC
+        except ImportError:
+            _STYLE_RC = {}
+
+    fig = ax.figure
+    old = getattr(ax, '_table_ax', None)
+    if old is not None:
+        try:
+            old.remove()
+        except Exception:
+            pass
+    leg = ax.get_legend()
+    if leg is not None:
+        leg.remove()
+
+    entries = getattr(ax, '_table_entries', [])
+    data_label = None
+    for cont in ax.containers:
+        if isinstance(cont, ErrorbarContainer):
+            lab = cont.get_label()
+            if lab and not lab.startswith('_'):
+                data_label = lab
+                break
+
+    ctx = plt.rc_context(_STYLE_RC) if getattr(fig, '_hist_style', False) else contextlib.nullcontext()
+    with ctx:
+        renderer = fig.canvas.get_renderer()
+        pt = 72.0 / fig.dpi                     # pixels -> points
+        axbb = ax.get_window_extent(renderer)
+        ax_w, ax_h = axbb.width * pt, axbb.height * pt
+        xlo, xhi = ax.get_xlim()
+        ylo, yhi = ax.get_ylim()
+        margin = 11.0                           # table to axes edge, points
+        mx, my = margin / ax_w, margin / ax_h
+
+        hdr_chi2 = r'$\chi^2/n_{\rm dof}$'
+        hdr_p = 'p-value'
+        rows = []
+        for e in entries:
+            if e['chi2'] is None:
+                rows.append((e, e['label'], '–', '–'))
+            else:
+                rows.append((e, e['label'], f"{e['chi2']:.1f}/{e['ndof']}", f"{e['p_value']:.3f}"))
+
+        def text_w(txt, fs, weight='normal'):
+            t = ax.text(0, 0, txt, fontsize=fs, fontweight=weight, transform=ax.transAxes)
+            w = t.get_window_extent(renderer).width * pt
+            t.remove()
+            return w
+
+        def layout(fs):
+            sc = fs / 7.0                       # paddings scale with the font
+            L = dict(fs=fs, sc=sc, pad=7.0 * sc, gap=9.0 * sc, line_len=16.0 * sc,
+                     row_h=fs * 1.55, sep_after_data=4.0 * sc)
+            L['w_name'] = max([text_w('Generator', fs, 'bold')] + [text_w(r[1], fs) for r in rows])
+            L['w_chi'] = max([text_w(hdr_chi2, fs, 'bold')] + [text_w(r[2], fs) for r in rows])
+            L['w_p'] = max([text_w(hdr_p, fs, 'bold')] + [text_w(r[3], fs) for r in rows])
+            half = L['gap'] / 2
+            w_table = half + L['line_len'] + 5.0 * sc + L['w_name'] + L['gap'] + L['w_chi'] + L['gap'] + L['w_p'] + half
+            w_data = (half + L['line_len'] + 5.0 * sc + text_w(data_label, fs) + half) if data_label else 0.0
+            L['W'] = 2 * L['pad'] + max(w_table, w_data)
+            n_top = 1 if data_label else 0
+            L['H'] = (2 * L['pad'] + n_top * L['row_h'] * 1.15 + (len(rows) + 1) * L['row_h']
+                      + (L['sep_after_data'] if n_top else 0.0) + 3.0 * sc)
+            L['left_frac'] = 1 - mx - L['W'] / ax_w
+            L['bottom_frac'] = 1 - my - L['H'] / ax_h
+            return L
+
+        # Largest font (down to min_fontsize) at which the table covers nothing.
+        sizes = [fontsize]
+        while sizes[-1] - 0.25 >= min_fontsize:
+            sizes.append(sizes[-1] - 0.25)
+        chosen = None
+        for fs in sizes:
+            L = layout(fs)
+            x_left_data = xlo + max(L['left_frac'], 0.0) * (xhi - xlo)
+            top = _content_top_in_x_range(ax, x_left_data, xhi)
+            top_frac = (top - ylo) / (yhi - ylo) if np.isfinite(top) else -np.inf
+            if L['bottom_frac'] >= top_frac + 0.015:
+                chosen = L
+                break
+        if chosen is None:
+            chosen = layout(min_fontsize)
+            print(f"WARNING: the legend table does not fit in the free space of the plot at "
+                  f"{min_fontsize} pt and covers part of the data; reduce the number of "
+                  f"generators per plot or change the y-range of the plot.")
+        L = chosen
+        fs, sc, pad, gap, line_len, row_h = L['fs'], L['sc'], L['pad'], L['gap'], L['line_len'], L['row_h']
+        W, H = L['W'], L['H']
+        ax_pos = [L['left_frac'], L['bottom_frac'], W / ax_w, H / ax_h]
+
+        tax = ax.inset_axes(ax_pos, zorder=20)
+        tax.set_xticks([]); tax.set_yticks([]); tax.minorticks_off()
+        # The frame is a rounded box drawn by hand (an axes frame can only have square
+        # corners), so the axes' own frame and background are switched off.
+        from matplotlib.patches import FancyBboxPatch
+        for sp in tax.spines.values():
+            sp.set_visible(False)
+        tax.patch.set_visible(False)
+        tax.set_navigate(False)
+        tax.set_xlim(0, W); tax.set_ylim(0, H)
+        tax.add_patch(FancyBboxPatch((0, 0), W, H,
+                                     boxstyle='round,pad=0,rounding_size=%.1f' % (1.2 * sc),
+                                     facecolor='none', edgecolor='none', linewidth=0,
+                                     clip_on=False, zorder=0))
+
+        def add_line(xs, ys, **kw):
+            tax.add_line(Line2D(xs, ys, solid_capstyle='butt', **kw))
+
+        y = H - pad
+        half = gap / 2
+        x_line0 = pad + half
+        x_name = x_line0 + line_len + 5.0 * sc
+        grid = dict(color='0.72', lw=0.7)
+        if data_label:
+            yc = y - row_h * 0.575
+            xc = x_line0 + line_len / 2
+            hb, cp = 4.5 * sc, 2.5 * sc
+            add_line([x_line0, x_line0 + line_len], [yc, yc], color='k', lw=1.5)
+            add_line([xc, xc], [yc - hb, yc + hb], color='k', lw=1.5)
+            for yy in (yc - hb, yc + hb):
+                add_line([xc - cp, xc + cp], [yy, yy], color='k', lw=1.5)
+            for xx in (x_line0, x_line0 + line_len):
+                add_line([xx, xx], [yc - cp, yc + cp], color='k', lw=1.5)
+            tax.add_line(Line2D([xc], [yc], marker='o', ms=5.5 * sc, color='k', ls='none'))
+            tax.text(x_name, yc, data_label, fontsize=fs, va='center', ha='left')
+            y -= row_h * 1.15 + L['sep_after_data']
+
+        # Table with all its borders: outer frame, a line between every row and between
+        # the three columns.
+        x_tab0, x_tab1 = pad, W - pad
+        v1 = x_name + L['w_name'] + half
+        v2 = v1 + half + L['w_chi'] + half
+        x_chi = (v1 + v2) / 2
+        x_p = (v2 + x_tab1) / 2
+        n_tab = len(rows) + 1
+        y_top = y
+        y_bot = y_top - n_tab * row_h
+        from matplotlib.patches import Rectangle
+        tax.add_patch(Rectangle((x_tab0, y_bot), x_tab1 - x_tab0, y_top - y_bot,
+                                facecolor=table_bg, edgecolor='none', zorder=1))
+        for k in range(n_tab + 1):
+            yy = y_top - k * row_h
+            add_line([x_tab0, x_tab1], [yy, yy], **grid)
+        for xx in (x_tab0, v1, v2, x_tab1):
+            add_line([xx, xx], [y_bot, y_top], **grid)
+
+        yc = y - row_h * 0.5
+        tax.text(x_name, yc, 'Generator', fontsize=fs, fontweight='bold', va='center', ha='left')
+        tax.text(x_chi, yc, hdr_chi2, fontsize=fs, fontweight='bold', va='center', ha='center')
+        tax.text(x_p, yc, hdr_p, fontsize=fs, fontweight='bold', va='center', ha='center')
+        y -= row_h
+        for e, name, chi_txt, p_txt in rows:
+            yc = y - row_h * 0.5
+            add_line([x_line0, x_line0 + line_len], [yc, yc], color=e['color'], lw=1.5,
+                     ls=e.get('linestyle') or '-')
+            tax.text(x_name, yc, name, fontsize=fs, va='center', ha='left')
+            tax.text(x_chi, yc, chi_txt, fontsize=fs, va='center', ha='center')
+            tax.text(x_p, yc, p_txt, fontsize=fs, va='center', ha='center')
+            y -= row_h
+    ax._table_ax = tax
+    ax._table_fontsize = fs
 
 
 def _adaptive_legend(ax, max_models_inside=2, widen_factor=1.55,
@@ -419,6 +688,7 @@ def _adaptive_legend(ax, max_models_inside=2, widen_factor=1.55,
         handlelength=2.0,
         handletextpad=0.5,
         labelspacing=0.3,
+        handler_map={ErrorbarContainer: _MarkerOnlyErrorbarHandler(xerr_size=1.0, yerr_size=1.0)},
     )
 
     if n_models <= max_models_inside:
@@ -613,18 +883,21 @@ def overlay_genie_nuisance_xsec(fig, ax,
                                 n_fine_bins=80,
                                 add_ratio=False,
                                 ratio_ax=None,
-                                nominal_label='GENIE AR23_20i',
+                                nominal_label='Reference Model',
                                 nominal_xsec=None,
-                                ratio_ylabel=r'Model / AR23_20i',
+                                ratio_ylabel='Ratio to\nReference Model',
                                 ratio_ylim=(0.5, 1.5),
                                 draw_extracted_ratio=True,
                                 expected_xsec_file=None,
                                 expected_xsec_study=None,
                                 zoom_range=None,
                                 inset_bounds=(0.13, 0.38, 0.52, 0.58),
-                                linewidth=1.5,
-                                linestyle='--',
-                                zorder=1):
+                                linewidth=None,
+                                linestyle=None,
+                                zorder=1,
+                                draw_style='curve',
+                                legend_style=None,
+                                table_fontsize=8):
     """
     Overlay a GENIE NUISANCE flat-tree cross-section -- OR an already-computed
     "expected fake-data" cross-section read from a text file -- on an
@@ -701,8 +974,23 @@ def overlay_genie_nuisance_xsec(fig, ax,
         on the same `ax`. Typical use: a variable whose cross section is
         concentrated at one end (e.g. cos(theta_mu), zoom_range=(0.8, 1.0)).
         The legend is placed outside the axes so it does not cover the inset.
+    draw_style : {'curve', 'histogram'}
+        'curve' (default): the model is drawn as before (smooth curve on the fine grid if
+        finer_binning=True, otherwise the old boxes). 'histogram': the model is drawn as a
+        step histogram on the coarse analysis bins `bin_edges` (one value per bin, bins joined
+        by vertical steps, no lines down to zero), in the main panel, the ratio panel and the
+        zoom inset. It forces finer_binning=False, so n_fine_bins is ignored.
+    legend_style : {None, 'table', 'legend'}
+        'table': legend inside the axes (upper right) with the data entry on top and a
+        table of the overlaid models (generator, chi2/ndof, p-value), one row per overlay
+        call. 'legend': the previous adaptive legend (outside the axes with many models).
+        None (default): 'table' for figures made by plot_scatter in the histogram design,
+        'legend' otherwise. With a zoom inset the previous legend is always used.
+    table_fontsize : float
+        Largest font size (pt) of the table (it shrinks down to 5.5 pt if needed to fit).
     linewidth, linestyle, zorder :
-        Style of the model curve (main panel, zoom inset and ratio panel). Defaults 1.5, '--', 1.
+        Style of the model curve (main panel, zoom inset and ratio panel). Defaults 1.5, 1.
+        linestyle=None means '--' for draw_style='curve' and solid ('-') for 'histogram'.
         Giving overlapping models different widths/dash patterns (thickest and
         lowest zorder first) keeps each one visible where they coincide.
     inset_bounds : (x0, y0, width, height)
@@ -741,6 +1029,16 @@ def overlay_genie_nuisance_xsec(fig, ax,
     import os
     import numpy as np
     from scipy.stats import chi2 as chi2_dist
+
+    if draw_style not in ('curve', 'histogram'):
+        raise ValueError(f"draw_style must be 'curve' or 'histogram', got {draw_style!r}")
+    as_histogram = (draw_style == 'histogram')
+    if linewidth is None:
+        linewidth = 0.9 if as_histogram else 1.5   # thin steps so overlapping models stay distinguishable
+    if as_histogram:
+        finer_binning = False      # one value per analysis bin
+    if linestyle is None:
+        linestyle = '-' if as_histogram else '--'
 
     if bin_edges is None:
         raise ValueError("bin_edges is required.")
@@ -923,7 +1221,14 @@ def overlay_genie_nuisance_xsec(fig, ax,
             zoom_state['ymax'] = max(zoom_state['ymax'], float(np.nanmax(vals)))
 
     def _draw_curve(target, lab):
-        if finer_binning:
+        if as_histogram:
+            # Step histogram on the coarse bins: horizontal line over each bin, joined to
+            # the next bin by a vertical step; nothing is drawn down to zero.
+            target.step(np.asarray(bin_edges, dtype=float),
+                        np.append(xsec, xsec[-1]), where='post',
+                        color=color, linestyle=linestyle, linewidth=linewidth,
+                        label=lab, zorder=zorder)
+        elif finer_binning:
             # Smooth continuous curve through fine bin centers
             target.plot(fine_centers, xsec_fine,
                         color=color, linestyle=linestyle, linewidth=linewidth,
@@ -948,7 +1253,7 @@ def overlay_genie_nuisance_xsec(fig, ax,
     if ratio_ax is not None:
         # Cache the nominal the first time it is overlaid, so that this and
         # every later call can divide by it.
-        if label == nominal_label:
+        if label == nominal_label or (nominal_label == 'Reference Model' and label == 'GENIE AR23_20i'):
             ax._nuisance_nominal_xsec = xsec.copy()
             ax._nuisance_nominal_xsec_fine = (
                 xsec_fine.copy() if finer_binning else None
@@ -971,7 +1276,13 @@ def overlay_genie_nuisance_xsec(fig, ax,
 
             nominal_fine = getattr(ax, '_nuisance_nominal_xsec_fine', None)
 
-            if finer_binning and nominal_fine is not None:
+            if as_histogram:
+                ratio_ax.step(np.asarray(bin_edges, dtype=float),
+                              np.append(_safe_ratio(xsec, nominal),
+                                        _safe_ratio(xsec, nominal)[-1]),
+                              where='post', color=color, linestyle=linestyle,
+                              linewidth=linewidth, zorder=zorder)
+            elif finer_binning and nominal_fine is not None:
                 ratio_ax.plot(fine_centers, _safe_ratio(xsec_fine, nominal_fine),
                               color=color, linestyle=linestyle, linewidth=linewidth,
                               zorder=zorder)
@@ -1009,7 +1320,19 @@ def overlay_genie_nuisance_xsec(fig, ax,
     # Adaptive legend: shrinks fontsize with entry count and moves outside
     # the axes when entries are many or labels are long.
     # With a zoom inset in the upper left, the legend must not sit inside the axes.
-    _adaptive_legend(ax, max_models_inside=0 if zoom_state is not None else 2)
+    if legend_style is None:
+        legend_style = 'table' if getattr(fig, '_hist_style', False) else 'legend'
+    if legend_style == 'table' and zoom_state is None:
+        if not hasattr(ax, '_table_entries'):
+            ax._table_entries = []
+        ax._table_entries.append(dict(
+            label=label, color=color, linestyle=linestyle,
+            chi2=None if chi2_info is None else chi2_info['chi2'],
+            ndof=None if chi2_info is None else chi2_info['ndof'],
+            p_value=None if chi2_info is None else chi2_info['p_value']))
+        _draw_legend_table(ax, fontsize=table_fontsize)
+    else:
+        _adaptive_legend(ax, max_models_inside=0 if zoom_state is not None else 2)
 
     if zoom_state is not None:
         _zoom_apply(zoom_state)

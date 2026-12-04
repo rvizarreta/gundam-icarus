@@ -1,13 +1,231 @@
 import uproot
 import matplotlib.pyplot as plt
-plt.style.use("/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/gundam-icarus/style.mplstyle")
 import numpy as np
+import re
+from matplotlib.legend_handler import HandlerErrorbar
+from matplotlib.container import ErrorbarContainer
+
+# Design of the histogram plots (plot_gundam_stacked): same rcParams and same header.
+try:
+    from src.plot_gundam_stacked import _STYLE_RC, _mark_header
+except ImportError:
+    from plot_gundam_stacked import _STYLE_RC, _mark_header
+
+
+class _MarkerOnlyErrorbarHandler(HandlerErrorbar):
+    """Legend handle for data points drawn with ax.errorbar: thin cross (error bars) with
+    the marker on top, so the marker shape is not hidden by thick bars and caps.
+    `ms`, `cap` (cap length) and `lw` set the size of the marker, caps and lines (pt);
+    `xerr_size` / `yerr_size` (in font sizes) the length of the bars."""
+    def __init__(self, ms=6, cap=6, lw=1.5, **kwargs):
+        super().__init__(**kwargs)
+        self._ms, self._cap, self._lw = ms, cap, lw
+
+    def create_artists(self, *args, **kwargs):
+        arts = list(super().create_artists(*args, **kwargs))
+        is_dot = lambda a: hasattr(a, 'get_marker') and a.get_marker() == 'o'
+        for a in arts:
+            if is_dot(a):
+                a.set_markersize(self._ms)
+                continue
+            if hasattr(a, 'set_markersize'):      # caps
+                a.set_markersize(self._cap)
+                a.set_markeredgewidth(self._lw)
+            if hasattr(a, 'set_linewidth'):
+                a.set_linewidth(self._lw)
+        return [a for a in arts if not is_dot(a)] + [a for a in arts if is_dot(a)]
+
+
+def _wrap_axis_label(fig, label, max_len_in, fontsize=12, weight='bold'):
+    """
+    Split an axis label into lines no longer than max_len_in inches (greedy, at the spaces).
+    Handles plain labels and labels of the form r'$\mathbf{A\ B\ C}$' (each line is wrapped
+    in its own $\mathbf{...}$). Any other label is returned unchanged.
+    Returns (label, number_of_lines).
+    """
+    m = re.fullmatch(r'\$\\mathbf\{([^$]*)\}\$', label)
+    if m is not None:
+        words = m.group(1).split('\\ ')
+        make = lambda ws: '$\\mathbf{' + '\\ '.join(ws) + '}$'
+    elif '$' not in label and '\n' not in label:
+        words = label.split(' ')
+        make = lambda ws: ' '.join(ws)
+    else:
+        return label, label.count('\n') + 1
+    renderer = fig.canvas.get_renderer()
+
+    def width_in(txt):
+        t = fig.text(0, 0, txt, fontsize=fontsize, fontweight=weight)
+        w = t.get_window_extent(renderer).width / fig.dpi
+        t.remove()
+        return w
+
+    lines, cur = [], []
+    for w in words:
+        trial = cur + [w]
+        if cur and width_in(make(trial)) > max_len_in:
+            lines.append(make(cur))
+            cur = [w]
+        else:
+            cur = trial
+    if cur:
+        lines.append(make(cur))
+    return '\n'.join(lines), len(lines)
+
+
+def _plot_scatter_hist_style(bin_centers, bin_widths, bin_edges_array, bin_values, bin_errors,
+                             is_y_errors, xlabel, ylabel, title_line1, label, hline_nuisance,
+                             figsize, pot, prior, margins, subtitle=None, strip_true=True,
+                             legend_in_header=False):
+    """
+    Scatter / cross-section plot in the design of the histogram plots
+    (plot_gundam_stacked): DejaVu Sans, fixed margins in inches, ticks on all four
+    sides, no grid, header with the green DATA box, POT at the top right, frameless
+    legend and the same marker and error bar sizes as the data points of the histograms.
+    """
+    if figsize is None:
+        figsize = (5.4, 4.5)
+    # every extra line of the x label (12 pt bold) needs its own height: the figure grows
+    # by that much so the axes keep their size
+    extra_h = 0.21 * xlabel.count('\n')
+    figsize = (figsize[0], figsize[1] + extra_h)
+    with plt.rc_context(_STYLE_RC):
+        fig = plt.figure(figsize=figsize)
+        try:
+            fig.set_layout_engine('none')
+        except AttributeError:
+            fig.set_constrained_layout(False)
+        W, H = figsize
+        m_left, m_right, m_top, m_bottom = margins
+        m_bottom += extra_h
+        # The y label is split into lines when it is longer than the axes are tall; every
+        # extra line widens the left margin (and the figure, so the axes keep their width).
+        ylabel, n_ylines = _wrap_axis_label(fig, ylabel, 0.95 * (H - m_top - m_bottom))
+        extra_w = 0.21 * (n_ylines - 1)
+        if extra_w:
+            W += extra_w
+            m_left += extra_w
+            fig.set_size_inches(W, H)
+        ax = fig.add_axes([m_left / W, m_bottom / H,
+                           1 - (m_left + m_right) / W, 1 - (m_top + m_bottom) / H])
+
+        prior_bar = None
+        if prior is not None:
+            prior_values, prior_errors, prior_label, prior_color, prior_alpha = prior
+            prior_bar = ax.bar(bin_centers, height=2 * prior_errors,
+                               bottom=prior_values - prior_errors, width=bin_widths,
+                               color=prior_color, alpha=prior_alpha, zorder=1, label=prior_label)
+
+        data_points = ax.errorbar(bin_centers, bin_values,
+                                  xerr=bin_widths / 2,
+                                  yerr=bin_errors if is_y_errors else None,
+                                  fmt='o', markersize=6, markerfacecolor='black',
+                                  markeredgecolor='black', color='black', capsize=3,
+                                  capthick=1.5, elinewidth=1.5, label=label, zorder=3)
+
+        # cross sections are plotted vs the true variable: the label has no 'True' prefix
+        if strip_true:
+            xlabel = re.sub(r'\$\\mathbf\{True\}\$\s*', '', xlabel)
+        # A two-line label with a \mathbf first line (bin variable) keeps its second line
+        # (explanation) in regular weight, as before; any other label is bold.
+        multi = '\n' in xlabel and '\\mathbf' in xlabel
+        ax.set_xlabel(xlabel, fontsize=12, weight='normal' if multi else 'bold')
+        ax.set_ylabel(ylabel, fontsize=12, weight='bold')
+        ax.set_xlim(bin_edges_array[0], bin_edges_array[-1])
+        y_max_candidates = [np.max(bin_values + bin_errors)]
+        if prior is not None:
+            y_max_candidates.append(np.max(prior_values + prior_errors))
+        ax.set_ylim(0, np.max(y_max_candidates) * 1.6)
+
+        if hline_nuisance:
+            ax.axhline(y=1, color='black', linestyle='--', linewidth=1.0, alpha=0.8)
+            # Centre the line at y = 1 vertically: symmetric range around 1 that contains
+            # the range used so far (0 to 1.6 x the tallest point).
+            lo, hi = ax.get_ylim()
+            half = max(hi - 1.0, 1.0 - lo)
+            ax.set_ylim(1.0 - half, 1.0 + half)
+
+        ax.grid(True)          # dashed light-gray lines from the histogram style (_STYLE_RC)
+        ax.set_axisbelow(True)
+        ax.minorticks_on()
+        ax.tick_params(axis='both', which='major', labelsize=12, size=8, width=2,
+                       direction='in', top=True, right=True)
+        ax.tick_params(axis='both', which='minor', direction='in', top=True, right=True)
+
+        handles, labels = [], []
+        if prior_bar is not None and prior_label:
+            handles.append(prior_bar)
+            labels.append(prior_label)
+        if label:
+            handles.append(data_points)
+            labels.append(label)
+        header_legend = None
+        if handles:
+            hmap = {ErrorbarContainer: (
+                _MarkerOnlyErrorbarHandler(ms=4.5, cap=4, lw=1.0, xerr_size=0.6, yerr_size=0.45)
+                if prior is not None else
+                _MarkerOnlyErrorbarHandler(xerr_size=1.0, yerr_size=1.0))}
+            if legend_in_header:
+                # Same place and look as in plot_fit_constraints: one row above the axes,
+                # top right, where the POT text goes in the other plots.
+                header_legend = ax.legend(handles, labels, fontsize=10, loc='lower right',
+                                          bbox_to_anchor=(1.0, 1.01), ncol=2, columnspacing=1,
+                                          borderaxespad=0.2, handlelength=1.6, handler_map=hmap)
+            else:
+                ax.legend(handles, labels, fontsize=10, loc='upper right', borderaxespad=1.2,
+                          handler_map=hmap)
+
+        # POT (top right) and header (top left), above the axes, as in the histograms.
+        if title_line1:
+            # Same header as the histograms: 'ICARUS' in bold and the DATA box (MC box if the
+            # given title is not a data one) on the first line, the sample name on the second
+            # (e.g. 'nu_mu CC0pi | Cross Section'). The rest of title_line1 (experiment tag,
+            # 'Work-in-Progress') is not drawn.
+            word = 'DATA' if 'data' in title_line1.lower() else 'MC'
+            title = r'$\bf{ICARUS}$ ' + word + '\n' + (subtitle if subtitle else ' ')
+            yr, xr = ax.get_ylim(), ax.get_xlim()
+            usey = yr[1] + 0.025 * (yr[1] - yr[0])
+            if legend_in_header:
+                pot_artist = header_legend     # no POT text; the legend takes its place
+            else:
+                pot_artist = ax.text(x=xr[1] - 0.02 * (xr[1] - xr[0]), y=usey, s=pot, fontsize=10,
+                                     color='black', horizontalalignment='right')
+            sub_artist = _mark_header(ax, title, fontsize=10, va='baseline')
+            # A long second line must not run into the POT label (same rule as the histograms).
+            if sub_artist is not None and pot_artist is not None:
+                try:
+                    renderer = fig.canvas.get_renderer()
+                    fs = sub_artist.get_fontsize()
+                    while (fs > 8 and sub_artist.get_window_extent(renderer).x1 + 8
+                           > pot_artist.get_window_extent(renderer).x0):
+                        fs -= 0.25
+                        sub_artist.set_fontsize(fs)
+                except Exception:
+                    pass
+
+    # The font file is chosen when the figure is drawn, not when the text is created, and the
+    # figure is drawn (displayed / saved) after the 'with' block above has ended, so it would
+    # fall back to the font of the global style file (different glyphs, bold may be missing).
+    # The histogram plots avoid this by saving inside the block; here the figure draws itself
+    # inside the histogram style every time.
+    _draw = fig.draw
+
+    def _draw_in_hist_style(renderer, *args, **kwargs):
+        with plt.rc_context(_STYLE_RC):
+            return _draw(renderer, *args, **kwargs)
+
+    fig.draw = _draw_in_hist_style
+    fig._hist_style = True      # lets overlay_genie_nuisance_xsec measure text in the same style
+    return fig, ax
+
 
 def plot_scatter(filename, is_cross_section, hist_path, xlabel, ylabel, bin_edges_labels, is_y_errors,
                        title_line1=None, label=None, hline_nuisance=False,
-                       figsize=(5, 4), pot='POT', remove_last_bin=True, scaling_power_of_10=1.0,
+                       figsize=None, pot='POT', remove_last_bin=True, scaling_power_of_10=1.0,
                        show_prior=False, prior_hist_path=None, prior_label='Pre-fit value',
-                       prior_color='salmon', prior_alpha=0.6):
+                       prior_color='salmon', prior_alpha=0.6,
+                       hist_style=None, margins=(0.75, 0.20, 0.53, 0.50),
+                       subtitle='__default__', legend_in_header=False):
     """
     Plot cross-section data from a ROOT file with error bars.
 
@@ -58,6 +276,19 @@ def plot_scatter(filename, is_cross_section, hist_path, xlabel, ylabel, bin_edge
         Color of the prior band. Default is 'salmon' (matches plot_fit_constraints).
     prior_alpha : float, optional
         Alpha of the prior band. Default is 0.6 (matches plot_fit_constraints).
+
+    hist_style : bool, optional
+        Draw the plot in the design of the histogram plots (plot_gundam_stacked): axes,
+        fonts, ticks, header and legend. Default None: on for cross sections
+        (is_cross_section=True), off otherwise. Pass False for the previous design.
+    margins : tuple, optional
+        (left, right, top, bottom) margins in inches, hist_style only. The left margin
+        is wider than in the histograms (0.52) to fit the d(sigma)/d(delta pT) label.
+    subtitle : str, optional
+        Second line of the header with hist_style (sample name, as in the histograms).
+        Default 'nu_mu CC0pi | Cross Section'. Pass None for an empty second line.
+    figsize : tuple, optional
+        Figure size. Default (5.4, 4.5) with hist_style, (5, 4) otherwise.
 
     Returns
     -------
@@ -121,7 +352,22 @@ def plot_scatter(filename, is_cross_section, hist_path, xlabel, ylabel, bin_edge
     bin_centers = (bin_edges_array[:-1] + bin_edges_array[1:]) / 2
     bin_widths = np.diff(bin_edges_array)
 
+    use_hist_style = True if hist_style is None else hist_style
+    if subtitle == '__default__':
+        subtitle = r'$\nu_\mu$CC0$\pi$ | Cross Section' if is_cross_section else None
+    if use_hist_style:
+        if show_prior and label is None:
+            label = 'Post-fit value'
+        prior = (prior_values, prior_errors, prior_label, prior_color, prior_alpha) if show_prior else None
+        fig, ax = _plot_scatter_hist_style(bin_centers, bin_widths, bin_edges_array, bin_values,
+                                           bin_errors, is_y_errors, xlabel, ylabel, title_line1,
+                                           label, hline_nuisance, figsize, pot, prior, margins, subtitle,
+                                           strip_true=True, legend_in_header=legend_in_header)
+        return fig, ax, bin_values_raw, bin_errors_raw
+
     # Create the plot
+    if figsize is None:
+        figsize = (5, 4)
     fig, ax = plt.subplots(figsize=figsize)
 
     # Default the data-point legend label to match plot_fit_constraints' wording

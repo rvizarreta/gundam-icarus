@@ -2,6 +2,13 @@ import uproot
 import numpy as np
 import re
 import matplotlib.pyplot as plt
+from matplotlib.container import ErrorbarContainer
+try:
+    from src.plot_gundam_stacked import _STYLE_RC, _mark_header
+    from src.plot_scatter import _MarkerOnlyErrorbarHandler, _wrap_axis_label
+except ImportError:
+    from plot_gundam_stacked import _STYLE_RC, _mark_header
+    from plot_scatter import _MarkerOnlyErrorbarHandler, _wrap_axis_label
 plt.style.use("/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/gundam-icarus/style.mplstyle")
 
 # Hardcoded mapping from raw token (as it appears in GUNDAM bin labels)
@@ -66,7 +73,11 @@ DETSYS_LABEL_MAP = {
 def plot_fit_constraints(filename, directory_path,
                         title_line1=None,
                         y_label=None,
-                        figsize=(10, 14)):
+                        figsize=(10, 14),
+                        hist_style=True,
+                        subtitle=None,
+                        margins=None,
+                        row_height=0.16):
     """
     Plot pre-fit and post-fit parameter constraints from GUNDAM ROOT file.
 
@@ -80,6 +91,22 @@ def plot_fit_constraints(filename, directory_path,
         Title text (e.g., "ICARUS · NuMI Data")
     figsize : tuple, optional
         Figure size (width, height). Default is (10, 14)
+    hist_style : bool, optional
+        Draw the plot in the design of the histogram plots (plot_gundam_stacked): DejaVu
+        Sans, fixed margins in inches, ICARUS header with the DATA (or MC) box, dashed grid,
+        ticks on all sides. Default True; False gives the previous design.
+    subtitle : str, optional
+        Second line of the header (hist_style). Default: 'nu_mu CC0pi | <parameter group>',
+        the group being the directory in directory_path (e.g. 'Cross section Systematics';
+        'Multisigma Flux Systematics' is shown as 'Flux Systematics').
+    row_height : float or None, optional
+        Height in inches of one parameter row (hist_style), so that plots with few parameters
+        (e.g. the G4 ones) do not get rows much taller than the others. The figure height is
+        computed from it (the height in figsize is ignored; axes at least 1 in tall). None:
+        use the height of figsize. Default 0.16.
+    margins : tuple, optional
+        (left, right, top, bottom) in inches (hist_style). Default: the left margin fits
+        the parameter names, the others are 0.3, 0.55 and 0.6.
 
     Returns
     -------
@@ -143,6 +170,16 @@ def plot_fit_constraints(filename, directory_path,
     except Exception as e:
         print(f"Could not extract labels: {e}")
         labels = [f"Param {i+1}" for i in range(n_params)]
+
+    if hist_style:
+        if subtitle is None:
+            parts = directory_path.strip('/').split('/')
+            group = parts[-2] if len(parts) >= 2 and parts[-1] == 'values' else parts[-1]
+            group = group.replace('Multisigma ', '')
+            subtitle = r'$\nu_\mu$CC0$\pi$ | ' + group
+        return _fit_constraints_hist_style(
+            prefit_values, prefit_errors, postfit_values, postfit_errors, labels,
+            title_line1, subtitle, y_label, figsize, margins, row_height)
 
     # Create the plot
     fig, ax = plt.subplots(figsize=figsize)
@@ -244,4 +281,110 @@ def plot_fit_constraints(filename, directory_path,
               ncol=2,
               columnspacing=1)
 
+    return fig, ax
+
+
+def _fit_constraints_hist_style(prefit_values, prefit_errors, postfit_values, postfit_errors,
+                                labels, title_line1, subtitle, y_label, figsize, margins, row_height=None):
+    """Parameter constraints plot in the design of the histogram plots (see plot_scatter)."""
+    n_params = len(prefit_values)
+    with plt.rc_context(_STYLE_RC):
+        fig = plt.figure(figsize=figsize)
+        try:
+            fig.set_layout_engine('none')
+        except AttributeError:
+            fig.set_constrained_layout(False)
+        W, H = figsize
+
+        # Left margin: wide enough for the longest parameter name (8 pt text, drawn left of
+        # the axes) plus the tick, and for the y label if there is one.
+        renderer = fig.canvas.get_renderer()
+        name_w_in = 0.0
+        for lab in labels:
+            t = fig.text(0, 0, lab, fontsize=8)
+            name_w_in = max(name_w_in, t.get_window_extent(renderer).width / fig.dpi)
+            t.remove()
+        m_top, m_bottom = (0.55, 0.60) if margins is None else (margins[2], margins[3])
+        if row_height:
+            H = m_top + m_bottom + max(1.0, (n_params + 2) * row_height)
+            fig.set_size_inches(W, H)
+        # The y label is split into lines when it is longer than the axes are tall.
+        n_ylines = 0
+        if y_label:
+            y_label, n_ylines = _wrap_axis_label(fig, y_label, 0.95 * (H - m_top - m_bottom))
+        if margins is None:
+            margins = (max(0.75, name_w_in + 0.2 + (0.05 + 0.21 * n_ylines if y_label else 0.0)),
+                       0.30, m_top, m_bottom)
+        m_left, m_right, m_top, m_bottom = margins
+        ax = fig.add_axes([m_left / W, m_bottom / H,
+                           1 - (m_left + m_right) / W, 1 - (m_top + m_bottom) / H])
+
+        y_positions = np.arange(n_params) + 1.5
+        prefit_bar = None
+        for i in range(n_params):
+            bar = ax.barh(y_positions[i], 2 * prefit_errors[i],
+                          left=prefit_values[i] - prefit_errors[i], height=1,
+                          color='salmon', alpha=0.6)
+            if i == 0:
+                prefit_bar = bar
+        postfit_points = ax.errorbar(postfit_values, y_positions, xerr=postfit_errors,
+                                     yerr=0.475, fmt='o', color='black', markersize=4,
+                                     capsize=3, elinewidth=1, linewidth=0)
+
+        if y_label:
+            ax.set_ylabel(y_label, fontsize=12, weight='bold', labelpad=name_w_in * 72 + 6)
+        ax.set_xlabel(r'$\mathbf{Parameter\ values}$ (a.u.)', fontsize=12)
+
+        ax.set_ylim(n_params + 2, 0)
+        ax.set_yticks(np.arange(n_params + 1))
+        ax.set_yticklabels([])
+        for i, lab in enumerate(labels):
+            ax.text(-0.02, y_positions[i], lab, transform=ax.get_yaxis_transform(),
+                    ha='right', va='center', fontsize=8)
+
+        center = np.mean(prefit_values)
+        max_dev = max(np.max(np.abs(prefit_values - center) + prefit_errors),
+                      np.max(np.abs(postfit_values - center) + postfit_errors))
+        half_width = 1.1 * max_dev
+        ax.set_xlim(center - half_width, center + half_width)
+
+        ax.grid(True)
+        ax.set_axisbelow(True)
+        ax.minorticks_on()
+        ax.tick_params(axis='both', which='major', labelsize=12, size=8, width=2,
+                       direction='in', top=True, right=True)
+        ax.tick_params(axis='x', which='minor', direction='in', top=True)
+        ax.tick_params(axis='y', which='minor', left=False, right=False)
+
+        # Legend above the axes, top right (as before), as large as the header allows.
+        legend = ax.legend([prefit_bar, postfit_points], ['Pre-fit value', 'Post-fit value'],
+                           loc='lower right', bbox_to_anchor=(1.0, 1.01), fontsize=10,
+                           ncol=2, columnspacing=1, borderaxespad=0.2, handlelength=1.6,
+                           handler_map={ErrorbarContainer: _MarkerOnlyErrorbarHandler(
+                               ms=4.5, cap=4, lw=1.0, xerr_size=0.6, yerr_size=0.45)})
+
+        if title_line1:
+            word = 'DATA' if 'data' in title_line1.lower() else 'MC'
+            title = r'$\bf{ICARUS}$ ' + word + '\n' + (subtitle if subtitle else ' ')
+            sub_artist = _mark_header(ax, title, fontsize=10, va='baseline')
+            # The second line of the header must not run into the legend.
+            if sub_artist is not None:
+                try:
+                    fs = sub_artist.get_fontsize()
+                    while (fs > 8 and sub_artist.get_window_extent(renderer).x1 + 8
+                           > legend.get_window_extent(renderer).x0):
+                        fs -= 0.25
+                        sub_artist.set_fontsize(fs)
+                except Exception:
+                    pass
+
+    # The font is chosen at draw time: draw inside the histogram style (see plot_scatter).
+    _draw = fig.draw
+
+    def _draw_in_hist_style(renderer, *args, **kwargs):
+        with plt.rc_context(_STYLE_RC):
+            return _draw(renderer, *args, **kwargs)
+
+    fig.draw = _draw_in_hist_style
+    fig._hist_style = True
     return fig, ax

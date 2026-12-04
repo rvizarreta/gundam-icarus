@@ -36,7 +36,11 @@
       - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
 
 ## In-time cosmics from offbeam data. Prediction-only: the onbeam data above
-## already contains cosmics, so these entries have no "data" block.
+## already contains cosmics, so these datasets add nothing to the data.
+## IMPORTANT: every dataset needs a real selectedDataEntry. If one is missing (default
+## "Asimov"), GUNDAM switches the WHOLE fit to Asimov data (LikelihoodInterface.cpp,
+## "Loading data..."): the data histogram becomes the MC prediction. The zero-weight
+## data entries below avoid that; events with weight 0 are skipped, so they add 0 to data.
 ## Scale = Livetime[onbeam] / Livetime[offbeam]. Livetime is counted in beam spills;
 ## 483958 spills <-> 2.36124e19 POT (10% sample, ~4.9e13 POT/spill), 50788498 = offbeam spills.
 ## Signal region (10% sample): 483958 / 50788498 = 9.5289e-3
@@ -44,6 +48,7 @@
 ## 2.1433e20/2.36124e19 = 9.077 (assumes livetime proportional to POT) -> 8.649e-2
 - name: "ICARUS_NuMI_1muNp0pi_cosmics"
   isEnabled: true
+  selectedDataEntry: "ZeroData_cosmics"
   showSelectedEventCount: true
 
   mc:
@@ -51,9 +56,17 @@
     filePathList:
       - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
     nominalWeightFormula: "(483958.0/50788498.0)"
+  data:
+    # zero weight: the onbeam data already contains the cosmics
+    - name: "ZeroData_cosmics"
+      tree: "events/offbeam/selected"
+      nominalWeightFormula: "(0.0)"
+      filePathList:
+      - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
 
 - name: "ICARUS_NuMI_1muNp0pi_cosmics_sideband"
   isEnabled: true
+  selectedDataEntry: "ZeroData_cosmics_sideband"
   showSelectedEventCount: true
 
   mc:
@@ -61,3 +74,10 @@
     filePathList:
       - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
     nominalWeightFormula: "((483958.0*(2.1433e+20/2.36124e+19))/50788498.0)"
+  data:
+    # zero weight: the onbeam data already contains the cosmics
+    - name: "ZeroData_cosmics_sideband"
+      tree: "events/offbeam/sideband"
+      nominalWeightFormula: "(0.0)"
+      filePathList:
+      - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"

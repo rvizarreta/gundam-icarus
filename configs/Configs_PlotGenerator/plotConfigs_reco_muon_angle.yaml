@@ -18,9 +18,10 @@ varDictionnaries:
       # ν NC (type 8)
       - { value: 8, title: "$\nu$ NC", color: 632 }
 
-      # Cosmic (type 9)
-      - { value: 9, title: "Cosmic", color: 880 }
-      - { value: 10, title: "In-time cosmics", color: 880 }
+      # Others (medulla: 9 = unmatched MC, 11 = off-beam + rock)
+      - { value: 9, title: "Others", color: 880 }
+      - { value: 10, title: "Others", color: 880 }
+      - { value: 11, title: "Others", color: 880 }
 
 histogramsDefinition:
   - varToPlot: "reco_leading_primary_muon_cos_theta_mu"

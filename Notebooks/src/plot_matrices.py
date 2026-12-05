@@ -181,6 +181,9 @@ def _apply_common_style(ax):
         lbl.set_fontfamily("sans-serif")
 
 
+GROUP_LABEL_FONTSIZE = 16.2     # group names of the all-parameters matrix (was 9 pt, shrunk to fit its band)
+
+
 def _short_group(name):
     """Short band label for a ParameterSet name."""
     n = name
@@ -229,8 +232,49 @@ def _matrix_hist_style(matrix, labels, norm, cmap, cb_label, cb_ticks, label_nam
         # Group names (all-parameters matrix): a coloured band with the name of each ParameterSet
         # along the left and the bottom of the matrix, outside the tick labels.
         band_w = 0.34 if (show_group_boundaries and group_sorted is not None) else 0.0
-        m_left += band_w
-        m_bottom += band_w
+        spans, rows_of, centers, n_rows, row_h = [], [], [], 0, 0.0
+        if band_w:
+            offset0 = bin_range[0] if bin_range is not None else 0
+            start = 0
+            for k in range(1, n + 1):
+                if k == n or group_sorted[offset0 + k] != group_sorted[offset0 + k - 1]:
+                    spans.append((start, k, group_sorted[offset0 + start]))
+                    start = k
+            gfs = GROUP_LABEL_FONTSIZE
+            row_h = gfs / 72.0 * 1.45                       # height of one line of 45 pt text, inches
+            lens = [_text_w_in(_short_group(g), gfs, 'bold') + 0.25 for _, _, g in spans]  # + box padding
+            # Names are written horizontally on the y axis and vertically on the x axis, so along
+            # either axis a name takes `row_h` of room and, across, its text length. Names go in
+            # rows outside the colour band; each takes the first row where it does not touch
+            # the previous one. A row is as thick as its longest name.
+            row_th = []
+            side_est = min(W0 - m_left - m_right - band_w - 3 * max(lens), H0 - m_top - m_bottom - band_w - 3 * max(lens))
+            for _ in range(4):
+                unit = side_est / n
+                occ = []                                   # occupied intervals (along the axis) of each row
+                rows_of, centers, row_th = [0] * len(spans), [0.0] * len(spans), []
+                # Longest names first, so a row is as thick as the first (longest) name in it and
+                # the shorter ones that join it later add nothing.
+                for gi in sorted(range(len(spans)), key=lambda q: -lens[q]):
+                    i0, i1, g = spans[gi]; L = lens[gi]
+                    c = (i0 + i1 - 1) / 2.0 * unit
+                    c = min(max(c, row_h / 2), max(side_est - row_h / 2, row_h / 2))
+                    centers[gi] = c / unit
+                    lo, hi = c - row_h / 2, c + row_h / 2
+                    r = 0
+                    while r < len(occ) and any(lo < h_ + 0.05 and hi > l_ - 0.05 for l_, h_ in occ[r]):
+                        r += 1
+                    if r == len(occ):
+                        occ.append([]); row_th.append(L)
+                    occ[r].append((lo, hi))
+                    rows_of[gi] = r
+                last_end = occ
+                n_rows = len(last_end)
+                tot = sum(row_th)
+                side_est = min(W0 - m_left - m_right - band_w - tot, H0 - m_top - m_bottom - band_w - tot)
+        rows_w = sum(row_th) if band_w else 0.0
+        m_left += band_w + rows_w
+        m_bottom += band_w + rows_w
         side = min(W0 - m_left - m_right, H0 - m_top - m_bottom)
         if label_name:
             ylabel, n_ylines = _wrap_axis_label(fig, label_name, 0.95 * side)
@@ -273,34 +317,35 @@ def _matrix_hist_style(matrix, labels, norm, cmap, cb_label, cb_ticks, label_nam
                                 color='white' if abs(val) > 0.7 else 'black')
 
         if band_w:
-            offset0 = bin_range[0] if bin_range is not None else 0
-            spans, start = [], 0
-            for k in range(1, n + 1):
-                if k == n or group_sorted[offset0 + k] != group_sorted[offset0 + k - 1]:
-                    spans.append((start, k, group_sorted[offset0 + start]))
-                    start = k
             colors = plt.get_cmap('tab10')
-            lb = fig.add_axes([(m_left - lab_w - pad - band_w) / W, m_bottom / H, band_w / W, side / H])
-            bb = fig.add_axes([m_left / W, (m_bottom - lab_w - pad - band_w) / H, side / W, band_w / H])
-            lb.set_xlim(0, 1)
-            lb.set_ylim(n - 0.5, -0.5)
-            bb.set_xlim(-0.5, n - 0.5)
-            bb.set_ylim(0, 1)
-            for a_ in (lb, bb):
+            x_band0 = m_left - lab_w - pad - band_w
+            y_band0 = m_bottom - lab_w - pad - band_w
+            lb = fig.add_axes([x_band0 / W, m_bottom / H, band_w / W, side / H])
+            bb = fig.add_axes([m_left / W, y_band0 / H, side / W, band_w / H])
+            lb.set_xlim(0, 1); lb.set_ylim(n - 0.5, -0.5)
+            bb.set_xlim(-0.5, n - 0.5); bb.set_ylim(0, 1)
+            # Rows with the group names, outside the colour bands (row 0 next to the band).
+            lr = fig.add_axes([(x_band0 - rows_w) / W, m_bottom / H, rows_w / W, side / H])
+            br = fig.add_axes([m_left / W, (y_band0 - rows_w) / H, side / W, rows_w / H])
+            rw = max(rows_w, 1e-6)
+            lr.set_xlim(rw, 0); lr.set_ylim(n - 0.5, -0.5)
+            br.set_xlim(-0.5, n - 0.5); br.set_ylim(rw, 0)
+            for a_ in (lb, bb, lr, br):
                 a_.axis('off')
-            for gi, (i0, i1, gname) in enumerate(spans):
+            for gi, ((i0, i1, gname), r, cl) in enumerate(zip(spans, rows_of, centers)):
                 col = colors(gi % 10)
                 lb.add_patch(plt.Rectangle((0, i0 - 0.5), 1, i1 - i0, fc=col, ec='white', lw=1.0, alpha=0.55))
                 bb.add_patch(plt.Rectangle((i0 - 0.5, 0), i1 - i0, 1, fc=col, ec='white', lw=1.0, alpha=0.55))
                 short = _short_group(gname)
-                span_in = (i1 - i0) * side / n
-                fsz = 9
-                while fsz > 5 and _text_w_in(short, fsz, 'bold') > 0.95 * span_in:
-                    fsz -= 0.5
-                lb.text(0.5, (i0 + i1 - 1) / 2.0, short, rotation=90, ha='center', va='center',
-                        fontsize=fsz, weight='bold')
-                bb.text((i0 + i1 - 1) / 2.0, 0.5, short, ha='center', va='center',
-                        fontsize=fsz, weight='bold')
+                c = cl                                   # label centre (data units), kept inside the matrix
+                box = None                               # no background box behind the group names
+                off = sum(row_th[:r]) + 0.03                  # inner edge of this row, inches from the colour band
+                # y axis: horizontal names, right-aligned against the axis side of their row;
+                # x axis: vertical names, top-aligned against the axis side of their row.
+                lr.text(off, c, short, rotation=0, ha='right', va='center',
+                        fontsize=GROUP_LABEL_FONTSIZE, weight='bold', bbox=box)
+                br.text(c, off, short, rotation=90, ha='center', va='top',
+                        fontsize=GROUP_LABEL_FONTSIZE, weight='bold', bbox=box)
 
         if show_group_boundaries and group_sorted is not None:
             offset = bin_range[0] if bin_range is not None else 0

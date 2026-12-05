@@ -469,18 +469,25 @@ def _content_top_in_x_range(ax, x0, x1):
     return best
 
 
-def _draw_legend_table(ax, fontsize=8, min_fontsize=5.5, table_bg='white'):
+def _draw_legend_table(ax, fontsize=8, min_fontsize=5.5, table_bg='white', side='right',
+                       anchor=None, max_top=None, min_bottom=None):
     """
-    Legend inside the axes (upper right) made of the data entry (marker with error bars)
+    Legend inside the axes (upper right by default, `side`='left' for upper left) made of the data entry (marker with error bars)
     followed by a table of the overlaid models with three columns: generator,
     chi2/ndof and p-value. Rebuilt from ax._table_entries at every call, so each overlay
     adds one row.
 
-    The axes are not resized: the table takes the free space at the top right. The font
+    The axes are not resized: the table takes the free space at the top corner of `side`. The font
     is reduced from `fontsize` down to `min_fontsize` until the table does not cover any
     data point, error bar or curve; if even the smallest does not fit, it is drawn at
     `min_fontsize` anyway and a warning is printed. Everything is laid out in points, so
     the table scales with the figure when it is saved at another dpi.
+
+    anchor=(x, y) (axes fraction) puts the lower-left corner of the table there instead of
+    at the top corner, and max_top (axes fraction) caps how high its top edge may reach;
+    both are used when a zoom inset takes the upper part of the axes.
+    min_bottom (axes fraction) keeps the table's bottom edge above that height (table at the
+    top corner, with a zoom inset below it).
     """
     import contextlib
     import matplotlib.pyplot as plt
@@ -527,6 +534,8 @@ def _draw_legend_table(ax, fontsize=8, min_fontsize=5.5, table_bg='white'):
         hdr_chi2 = r'$\chi^2/n_{\rm dof}$'
         hdr_p = 'p-value'
         rows = []
+        # Largest p-value first; models without a chi2 go last (stable for ties).
+        entries = sorted(entries, key=lambda e: -e['p_value'] if e.get('p_value') is not None else float('inf'))
         for e in entries:
             if e['chi2'] is None:
                 rows.append((e, e['label'], '–', '–'))
@@ -553,8 +562,11 @@ def _draw_legend_table(ax, fontsize=8, min_fontsize=5.5, table_bg='white'):
             n_top = 1 if data_label else 0
             L['H'] = (2 * L['pad'] + n_top * L['row_h'] * 1.15 + (len(rows) + 1) * L['row_h']
                       + (L['sep_after_data'] if n_top else 0.0) + 3.0 * sc)
-            L['left_frac'] = 1 - mx - L['W'] / ax_w
-            L['bottom_frac'] = 1 - my - L['H'] / ax_h
+            if anchor is not None:
+                L['left_frac'], L['bottom_frac'] = anchor
+            else:
+                L['left_frac'] = mx if side == 'left' else 1 - mx - L['W'] / ax_w
+                L['bottom_frac'] = 1 - my - L['H'] / ax_h
             return L
 
         # Largest font (down to min_fontsize) at which the table covers nothing.
@@ -564,10 +576,18 @@ def _draw_legend_table(ax, fontsize=8, min_fontsize=5.5, table_bg='white'):
         chosen = None
         for fs in sizes:
             L = layout(fs)
-            x_left_data = xlo + max(L['left_frac'], 0.0) * (xhi - xlo)
-            top = _content_top_in_x_range(ax, x_left_data, xhi)
+            x_a = xlo + max(L['left_frac'], 0.0) * (xhi - xlo)
+            x_b = xlo + min(L['left_frac'] + L['W'] / ax_w, 1.0) * (xhi - xlo)
+            top = _content_top_in_x_range(ax, x_a, x_b)
             top_frac = (top - ylo) / (yhi - ylo) if np.isfinite(top) else -np.inf
-            if L['bottom_frac'] >= top_frac + 0.015:
+            if anchor is not None:
+                fits = (L['bottom_frac'] >= top_frac + 0.015 and
+                        (max_top is None or L['bottom_frac'] + L['H'] / ax_h <= max_top))
+            else:
+                fits = L['bottom_frac'] >= top_frac + 0.015
+                if min_bottom is not None:
+                    fits = fits and L['bottom_frac'] >= min_bottom
+            if fits:
                 chosen = L
                 break
         if chosen is None:
@@ -651,10 +671,11 @@ def _draw_legend_table(ax, fontsize=8, min_fontsize=5.5, table_bg='white'):
             y -= row_h
     ax._table_ax = tax
     ax._table_fontsize = fs
+    ax._table_top_frac = ax_pos[1] + ax_pos[3]
 
 
 def _adaptive_legend(ax, max_models_inside=2, widen_factor=1.55,
-                     tighten_y=True):
+                     tighten_y=True, inside_anchor=None):
     """
     Place the legend inside the axes while there are few models, and move it
     outside (to the right of the plot) once more than `max_models_inside`
@@ -690,6 +711,14 @@ def _adaptive_legend(ax, max_models_inside=2, widen_factor=1.55,
         labelspacing=0.3,
         handler_map={ErrorbarContainer: _MarkerOnlyErrorbarHandler(xerr_size=1.0, yerr_size=1.0)},
     )
+
+    if inside_anchor is not None:
+        # Forced inside: lower-left corner of the legend at inside_anchor
+        # (axes fraction), e.g. under the zoom inset.
+        common['fontsize'] = min(fontsize, 7)
+        ax.legend(handles[::-1], labels[::-1], loc='lower left',
+                  bbox_to_anchor=inside_anchor, borderaxespad=0.0, **common)
+        return
 
     if n_models <= max_models_inside:
         ax.legend(handles[::-1], labels[::-1], loc='upper left',
@@ -892,11 +921,14 @@ def overlay_genie_nuisance_xsec(fig, ax,
                                 expected_xsec_study=None,
                                 zoom_range=None,
                                 inset_bounds=(0.13, 0.38, 0.52, 0.58),
+                                legend_inside_anchor=None,
+                                legend_on_top=False,
                                 linewidth=None,
                                 linestyle=None,
                                 zorder=1,
                                 draw_style='curve',
                                 legend_style=None,
+                                table_side='right',
                                 table_fontsize=8):
     """
     Overlay a GENIE NUISANCE flat-tree cross-section -- OR an already-computed
@@ -981,11 +1013,13 @@ def overlay_genie_nuisance_xsec(fig, ax,
         by vertical steps, no lines down to zero), in the main panel, the ratio panel and the
         zoom inset. It forces finer_binning=False, so n_fine_bins is ignored.
     legend_style : {None, 'table', 'legend'}
-        'table': legend inside the axes (upper right) with the data entry on top and a
+        'table': legend inside the axes (upper right or left, see table_side) with the data entry on top and a
         table of the overlaid models (generator, chi2/ndof, p-value), one row per overlay
         call. 'legend': the previous adaptive legend (outside the axes with many models).
         None (default): 'table' for figures made by plot_scatter in the histogram design,
         'legend' otherwise. With a zoom inset the previous legend is always used.
+    table_side : {'right', 'left'}
+        Side of the axes where the legend table goes. Default 'right'.
     table_fontsize : float
         Largest font size (pt) of the table (it shrinks down to 5.5 pt if needed to fit).
     linewidth, linestyle, zorder :
@@ -995,6 +1029,13 @@ def overlay_genie_nuisance_xsec(fig, ax,
         lowest zorder first) keeps each one visible where they coincide.
     inset_bounds : (x0, y0, width, height)
         Inset position in axes-fraction coordinates.
+    legend_on_top : bool
+        With a zoom inset: table at the top-left corner and the inset below it, at
+        inset_bounds as given; the table font shrinks until it ends above the inset.
+    legend_inside_anchor : (x, y), optional
+        With a zoom inset, draw the legend inside the main axes with its
+        lower-left corner at this axes-fraction point (7 pt max), instead of
+        outside to the right. Put it in the free space under the inset.
     draw_extracted_ratio : bool
         If True, draw extracted_xsec / nominal as points with errors in the
         ratio panel. Drawn only once per ratio_ax.
@@ -1322,7 +1363,7 @@ def overlay_genie_nuisance_xsec(fig, ax,
     # With a zoom inset in the upper left, the legend must not sit inside the axes.
     if legend_style is None:
         legend_style = 'table' if getattr(fig, '_hist_style', False) else 'legend'
-    if legend_style == 'table' and zoom_state is None:
+    if legend_style == 'table' and (zoom_state is None or legend_inside_anchor is not None or legend_on_top):
         if not hasattr(ax, '_table_entries'):
             ax._table_entries = []
         ax._table_entries.append(dict(
@@ -1330,9 +1371,29 @@ def overlay_genie_nuisance_xsec(fig, ax,
             chi2=None if chi2_info is None else chi2_info['chi2'],
             ndof=None if chi2_info is None else chi2_info['ndof'],
             p_value=None if chi2_info is None else chi2_info['p_value']))
-        _draw_legend_table(ax, fontsize=table_fontsize)
+        if zoom_state is None:
+            _draw_legend_table(ax, fontsize=table_fontsize, side=table_side)
+        elif legend_on_top:
+            _draw_legend_table(ax, fontsize=table_fontsize, side='left',
+                               min_bottom=inset_bounds[1] + inset_bounds[3] + 0.04)
+        else:
+            # Table under the zoom inset; the inset is then moved up so that it
+            # starts just above the table (its top edge stays where it was).
+            _draw_legend_table(ax, fontsize=table_fontsize, anchor=legend_inside_anchor,
+                               max_top=inset_bounds[1] - 0.08)
+            from matplotlib.transforms import Bbox
+            ix0, iy0, iw, ih = inset_bounds
+            new_y0 = max(iy0, ax._table_top_frac + 0.08)
+            new_b = (ix0, new_y0, iw, max(iy0 + ih - new_y0, 0.15))
+
+            def _inset_locator(inset_ax, renderer, _b=new_b, _ax=ax):
+                # same placement rule as Axes.inset_axes: bounds in the parent's axes fraction
+                return Bbox.from_bounds(*_b).transformed(
+                    _ax.transAxes - _ax.figure.transSubfigure)
+            zoom_state['inset'].set_axes_locator(_inset_locator)
     else:
-        _adaptive_legend(ax, max_models_inside=0 if zoom_state is not None else 2)
+        _adaptive_legend(ax, max_models_inside=0 if zoom_state is not None else 2,
+                         inside_anchor=legend_inside_anchor if zoom_state is not None else None)
 
     if zoom_state is not None:
         _zoom_apply(zoom_state)

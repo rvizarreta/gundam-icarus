@@ -23,8 +23,8 @@ fitterEngineConfig:
     # dataSetManager
     propagatorConfig:
       parametersManagerConfig:
-        parameterSetList: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSetList/parameterSetList_true_dalphaT_deg.yaml"
-      fitSampleSetConfig: "${GUNDAM_CONFIG_DIR}/Configs_FitSampleSet/fitSamples_reco_dalphaT_deg_containment.yaml"
+        parameterSetList: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSetList/parameterSetList_true_dalphaT_deg_containedOnly.yaml"
+      fitSampleSetConfig: "${GUNDAM_CONFIG_DIR}/Configs_FitSampleSet/fitSamples_reco_dalphaT_deg_containedOnly.yaml"
 
       showEventBreakdown: true
       debugPrintLoadedEvents: true

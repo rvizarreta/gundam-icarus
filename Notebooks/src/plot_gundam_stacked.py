@@ -242,7 +242,8 @@ def _load_gundam_stacked(postfit_file_path, fitterengine_file_path, fit_type, sa
 
 def _render_gundam_stacked(inp, categories_config, stack_order, fit_type, is_data, xlabel, ylabel,
                            title, containment, sample_label, genie_label, pot, xlim, ylim_top,
-                           yrange_factor, ylim_ratio, figsize, chi2_stat_source, show_ppfx, text_block_x=0.93, text_block_scale=0.85):
+                           yrange_factor, ylim_ratio, figsize, chi2_stat_source, show_ppfx, text_block_x=0.93, text_block_scale=0.85, text_block_side='right',
+                           zoom_range=None, zoom_bounds=(0.10, 0.17, 0.36, 0.33)):
     bin_edges = np.asarray(inp['bin_edges'], dtype=float)
     category_data = inp['category_data']
     category_err = inp['category_err']
@@ -408,41 +409,50 @@ def _render_gundam_stacked(inp, categories_config, stack_order, fit_type, is_dat
     leg = ax.legend(handles, labels, fontsize=10, ncol=2, loc='upper center',
                     bbox_to_anchor=(0.5, 1.0), borderaxespad=1.2, labelspacing=0.3)
 
-    # Text block on the right: containment box, PPFX, chi2/ndf, chi2_shape/ndf, GENIE.
+    # Text block: containment box, PPFX, chi2/ndf, chi2_shape/ndf, GENIE.
     # The block starts right below the legend with no gap: the top edge of the box is
     # level with the bottom of the lowest legend row (the legend bbox ends one borderpad,
     # 0.4 x 10 pt, below it; the box edge is one box pad, 0.35 x 8 pt, above its text).
-    # Its right edge is at x = text_block_x
-    # (axes fraction). Each following line is anchored to the bbox of the previous
-    # one, so all are aligned to the right edge.
     k = text_block_scale
-    top_xy = dict(xy=(text_block_x, 0), xycoords=('axes fraction', leg),
-                  xytext=(0, 0.4 * 10 - 0.35 * 8 * k), textcoords='offset points')
+    # Text block (containment box, PPFX, chi2 lines, GENIE) under the legend, on the
+    # `text_block_side` of the axes. Right: right-aligned at x = text_block_x (axes
+    # fraction), box top level with the legend bottom. Left: left-aligned at
+    # x = 1 - text_block_x, with an extra 12 pt gap below the legend. Each following line
+    # is anchored to the bbox of the previous one, so all share the aligned edge.
+    if text_block_side not in ('right', 'left'):
+        raise ValueError("text_block_side must be 'right' or 'left'")
+    _left = text_block_side == 'left'
+    _ha = 'left' if _left else 'right'
+    _cx = 0 if _left else 1                       # bbox corner of the previous line used as anchor
+    _x0 = (1 - text_block_x) if _left else text_block_x
+    _gap = 12 if _left else 0
+    top_xy = dict(xy=(_x0, 0), xycoords=('axes fraction', leg),
+                  xytext=(0, 0.4 * 10 - 0.35 * 8 * k - _gap), textcoords='offset points')
     if containment:
         cont = ax.annotate(containment, fontsize=8 * k, color='black',
-                           horizontalalignment='right', verticalalignment='top',
+                           horizontalalignment=_ha, verticalalignment='top',
                            bbox=dict(boxstyle='square,pad=0.35', fc='white', ec='black', lw=0.8),
                            **top_xy)
-        ppfx_kw = dict(xy=(1, 0), xycoords=cont, xytext=(0, -8 * k), textcoords='offset points')
+        ppfx_kw = dict(xy=(_cx, 0), xycoords=cont, xytext=(0, -8 * k), textcoords='offset points')
     else:
         ppfx_kw = top_xy
     anchor = ax.annotate(r'$\mathbf{PPFX\ REWEIGHT\ APPLIED}$' if show_ppfx else '',
                          fontsize=7 * k, color='black',
-                         horizontalalignment='right', verticalalignment='top', **ppfx_kw)
+                         horizontalalignment=_ha, verticalalignment='top', **ppfx_kw)
     prev = ax.annotate(rf'$\chi^2/\mathrm{{ndf}} = {chi2:.1f}/{ndof}\ ({_format_pvalue(p_value)})$',
-                       xy=(1, 0), xycoords=anchor, xytext=(0, -2 * k), textcoords='offset points',
+                       xy=(_cx, 0), xycoords=anchor, xytext=(0, -2 * k), textcoords='offset points',
                        fontsize=10 * k, color='black',
-                       horizontalalignment='right', verticalalignment='top')
+                       horizontalalignment=_ha, verticalalignment='top')
     if chi2_shape is not None:
         prev = ax.annotate(rf'$\chi^2_{{\mathrm{{shape}}}}/\mathrm{{ndf}} = {chi2_shape:.1f}/{ndof_shape}\ ({_format_pvalue(p_shape)})$',
-                           xy=(1, 0), xycoords=prev, xytext=(0, -1 * k), textcoords='offset points',
+                           xy=(_cx, 0), xycoords=prev, xytext=(0, -1 * k), textcoords='offset points',
                            fontsize=10 * k, color='black',
-                           horizontalalignment='right', verticalalignment='top')
+                           horizontalalignment=_ha, verticalalignment='top')
     if genie_label:
-        ax.annotate(f'{GENIE_VERSION}\n{GENIE_TUNE}', xy=(1, 0), xycoords=prev,
+        ax.annotate(f'{GENIE_VERSION}\n{GENIE_TUNE}', xy=(_cx, 0), xycoords=prev,
                     xytext=(0, -3 * k), textcoords='offset points',
                     fontsize=10 * k, color='gray',
-                    horizontalalignment='right', verticalalignment='top')
+                    horizontalalignment=_ha, verticalalignment='top')
 
     # y range: room for the legend and the text block.
     if ylim_top is not None:
@@ -452,6 +462,46 @@ def _render_gundam_stacked(inp, categories_config, stack_order, fit_type, is_dat
             ax.set_ylim(*ylim_top)
     else:
         ax.set_ylim(None, ax.get_ylim()[1] * yrange_factor)
+
+    # Zoom inset: the same stacked prediction, uncertainty band and data, restricted to
+    # `zoom_range` on x, with its own y range (0 to 10% above the tallest value in the window).
+    if zoom_range is not None:
+        from matplotlib.ticker import FormatStrFormatter
+        zlo, zhi = zoom_range
+        zax = ax.inset_axes(list(zoom_bounds), zorder=5)
+        zax.set_facecolor('white')
+        _draw_error_boxes(zax, bin_centers, cumulative, bin_widths / 2, total_err,
+                          facecolor='lightgray', edgecolor='gray', alpha=1.0, hatch='xxx', linewidth=0.0)
+        zax.step(bin_edges, np.append(y_top, y_top[-1]), where='post',
+                 color='grey', linewidth=1.2, zorder=1)
+        zax.hist([bin_centers] * n_cat, weights=list(unique_categories.values()), bins=bin_edges,
+                 color=colors, alpha=0.75, histtype='barstacked', stacked=True)
+        zax.step(bin_edges, np.append(cumulative, cumulative[-1]), where='post',
+                 color='black', linewidth=1.2)
+        zax.errorbar(bin_centers[data_mask], data_values[data_mask],
+                     xerr=(bin_widths / 2)[data_mask], yerr=data_errors[data_mask],
+                     fmt='o', markersize=4, markerfacecolor='black', markeredgecolor='black',
+                     color='black', capsize=2, capthick=1.0, elinewidth=1.0)
+        zax.set_xlim(zlo, zhi)
+        in_win = (bin_centers >= zlo) & (bin_centers <= zhi)
+        if in_win.any():
+            ymax = max(float(np.max((cumulative + total_err)[in_win])),
+                       float(np.max((data_values + data_errors)[in_win & data_mask]))
+                       if (in_win & data_mask).any() else 0.0)
+            raw_step = ymax * 1.1 / 4
+            mag = 10 ** np.floor(np.log10(raw_step))
+            step = next(m * mag for m in (1, 2, 2.5, 5, 10) if m * mag >= raw_step)
+            ztop = step * np.ceil(ymax * 1.1 / step)
+            zax.set_ylim(0, ztop)
+            zax.set_yticks(np.arange(0, ztop + 0.5 * step, step))
+        zax.set_xticks(np.linspace(zlo, zhi, 5))
+        zax.xaxis.set_major_formatter(FormatStrFormatter('%.2f'))
+        zax.ticklabel_format(axis='y', style='sci', scilimits=(0, 0))
+        zax.tick_params(axis='both', which='major', labelsize=9, size=4, width=1, direction='in',
+                        top=True, right=True)
+        zax.yaxis.get_offset_text().set_fontsize(9)
+        zax.grid(True, color='0.85', linestyle='--', linewidth=0.5)
+        zax.set_axisbelow(True)
 
     # Data/MC panel.
     ratio_pred = cumulative
@@ -504,6 +554,27 @@ def _render_gundam_stacked(inp, categories_config, stack_order, fit_type, is_dat
         except Exception:
             pass
 
+    # Margins: the fixed margins fit the usual tick labels; if the y tick labels / axis
+    # label (or the last x tick label) stick out of the figure, widen the figure by the
+    # missing amount. The axes keep their size in inches.
+    try:
+        renderer = fig.canvas.get_renderer()
+        _pad = 0.06 * fig.dpi
+        _bbs = [b for b in (ax.yaxis.get_tightbbox(renderer), ax_ratio.yaxis.get_tightbbox(renderer))
+                if b is not None]
+        _x0 = min(b.x0 for b in _bbs)
+        _bbs = [b for b in (ax.xaxis.get_tightbbox(renderer), ax_ratio.xaxis.get_tightbbox(renderer))
+                if b is not None]
+        _x1 = max(b.x1 for b in _bbs)
+        extra_l = max(0.0, _pad - _x0) / fig.dpi
+        extra_r = max(0.0, _x1 + _pad - W * fig.dpi) / fig.dpi
+        if extra_l > 0 or extra_r > 0:
+            Wn = W + extra_l + extra_r
+            fig.set_size_inches(Wn, H)
+            gs.update(left=(m_left + extra_l) / Wn, right=1 - (m_right + extra_r) / Wn)
+    except Exception as exc:
+        print(f"Warning: could not adjust the figure margins ({exc})")
+
     return fig, (ax, ax_ratio), {'chi2': chi2, 'ndof': ndof, 'p_value': p_value,
                                  'chi2_shape': chi2_shape, 'ndof_shape': ndof_shape,
                                  'p_value_shape': p_shape, 'mc_stat_source': mc_stat_source}
@@ -539,10 +610,13 @@ def plot_gundam_stacked(
     chi2_stat_source='prediction',
     show_ppfx=True,
     text_block_x=0.93,
+    text_block_side='right',
     text_block_scale=0.85,
     title_n_lines=None,
     mc_stat_weight=None,
     data_overflow_source=None,
+    zoom_range=None,
+    zoom_bounds=(0.10, 0.17, 0.36, 0.33),
 ):
     """
     Stacked prediction from a GUNDAM output with the data overlaid and a
@@ -563,9 +637,17 @@ def plot_gundam_stacked(
         Write the GENIE version and tune under the chi^2 lines.
     pot : str
         Exposure label, top right.
+    text_block_side : {'right', 'left'}
+        Side of the axes where the text block (containment box, PPFX, chi^2, GENIE) goes
+        under the legend. Default 'right'.
     text_block_x : float
         Right edge of the text block (containment box, PPFX, chi^2, GENIE), in axes
         fraction. The block starts just below the legend.
+    zoom_range : (float, float), optional
+        If given, add a zoom inset with the stacked prediction, band and data restricted
+        to this x range (e.g. (0.8, 1.0) for cos(theta)), with its own y range.
+    zoom_bounds : (x0, y0, width, height)
+        Inset position in axes fractions. Keep it clear of the text block.
     text_block_scale : float
         Scale of the text block (font sizes and spacings): 1.0 is the size of the
         spineplot selection plots.
@@ -642,7 +724,8 @@ def plot_gundam_stacked(
         fig, axes, chi2_info = _render_gundam_stacked(
             inp, categories_config, stack_order, fit_type, is_data, xlabel, ylabel, title,
             containment, sample_label, genie_label, pot, xlim, ylim_top, yrange_factor,
-            ylim_ratio, figsize, chi2_stat_source, show_ppfx, text_block_x, text_block_scale)
+            ylim_ratio, figsize, chi2_stat_source, show_ppfx, text_block_x, text_block_scale, text_block_side,
+            zoom_range, zoom_bounds)
 
         if output_file:
             fig.savefig(output_file, dpi=300)
@@ -667,7 +750,7 @@ def plot_gundam_stacked(
                 b64 = base64.b64encode(buf.getvalue()).decode('ascii')
                 display(HTML('<img src="data:image/png;base64,%s" width="%d" '
                              'style="width:%dpx; max-width:100%%;">'
-                             % (b64, int(figsize[0] * 100), int(figsize[0] * 100))))
+                             % (b64, int(fig.get_size_inches()[0] * 100), int(fig.get_size_inches()[0] * 100))))
                 plt.close(fig)
             except ImportError:
                 plt.show()

@@ -26,7 +26,7 @@ fitterEngineConfig:
     propagatorConfig:
       parametersManagerConfig:
         parameterSetList: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSetList/parameterSetList_true_dpTT.yaml"
-      fitSampleSetConfig: "${GUNDAM_CONFIG_DIR}/Configs_FitSampleSet/fitSamples_reco_dpTT_containment.yaml"
+      fitSampleSetConfig: "${GUNDAM_CONFIG_DIR}/Configs_FitSampleSet/fitSamples_reco_dpTT.yaml"
 
       showEventBreakdown: true
       debugPrintLoadedEvents: true

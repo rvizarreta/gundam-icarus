@@ -23,7 +23,7 @@ fitterEngineConfig:
     propagatorConfig:
       parametersManagerConfig:
         parameterSetList: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSetList/parameterSetList_true_proton_momentum.yaml"
-      fitSampleSetConfig: "${GUNDAM_CONFIG_DIR}/Configs_FitSampleSet/fitSamples_reco_proton_momentum_containment.yaml"
+      fitSampleSetConfig: "${GUNDAM_CONFIG_DIR}/Configs_FitSampleSet/fitSamples_reco_proton_momentum.yaml"
 
       showEventBreakdown: true
       debugPrintLoadedEvents: true

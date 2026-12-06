@@ -1,0 +1,8 @@
+variables: true_leading_primary_proton_momentum true_leading_primary_proton_momentum
+0.310000 0.376500
+0.376500 0.443100
+0.443100 0.509600
+0.509600 0.576100
+0.576100 0.642700
+0.642700 0.709200
+0.709200 99999.000000

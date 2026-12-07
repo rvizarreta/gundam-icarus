@@ -8,11 +8,17 @@
     tree: "events/full/selected"
     filePathList:
       - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
-    nominalWeightFormula: "((ppfx_cv_weight) * (2.36124e+19/7.095833928884415e+20))" #2.21627e+19/1.471115e+20
+    # 10% signal sample (2.36124e19 POT):
+    #nominalWeightFormula: "((ppfx_cv_weight) * (2.36124e+19/7.095833928884415e+20))" #2.21627e+19/1.471115e+20
+    # 100% signal sample (2.1433e20 POT):
+    nominalWeightFormula: "((ppfx_cv_weight) * (2.1433e+20/7.095833928884415e+20))"
   data:
     # data from the same MC
     - name: "FakeDataFromMC"
-      tree: "events/onbeam/selected"
+      # 10% signal sample:
+      #tree: "events/onbeam/selected"
+      # 100% signal sample:
+      tree: "events/onbeam_unblinded_full/selected"
       nominalWeightFormula: "(1.0)"
       filePathList:
       - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
@@ -26,7 +32,7 @@
     tree: "events/full/sideband"
     filePathList:
       - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
-    # sideband uses the full unblinded sample (2.1433e20 POT); signal region stays on the 10% sample (2.36124e19 POT)
+    # sideband and signal region both use the full unblinded sample (2.1433e20 POT); the 10% signal-region lines are kept commented out
     nominalWeightFormula: "((ppfx_cv_weight) * (2.1433e+20/7.095833928884415e+20))"
   data:
     # full unblinded on-beam data
@@ -43,8 +49,8 @@
 ## "Loading data..."): the data histogram becomes the MC prediction. The zero-weight
 ## data entries below avoid that; events with weight 0 are skipped, so they add 0 to data.
 ## Scale = Livetime[onbeam] / Livetime[offbeam]. Livetime is counted in beam spills;
-## 483958 spills <-> 2.36124e19 POT (10% sample, ~4.9e13 POT/spill), 50788498 = offbeam spills.
-## Signal region (10% sample): 483958 / 50788498 = 9.5289e-3
+## 483958 spills <-> 2.36124e19 POT (10% sample, ~4.9e13 POT/spill), offbeam livetime = 5078498 (events/offbeam/Livetime; 50788498 had an extra 8, fixed 2026-12-06).
+## Signal region (10% sample): 483958 / 5078498 = 9.5296e-2; full unblinded sample: 5343036 / 5078498 = 1.0521
 ## Sideband (full unblinded, 2.1433e20 POT): the same ratio scaled by the POT ratio
 ## 2.1433e20/2.36124e19 = 9.077 (assumes livetime proportional to POT) -> 8.649e-2
 - name: "ICARUS_NuMI_1muNp0pi_cosmics"
@@ -56,7 +62,8 @@
     tree: "events/offbeam/selected"
     filePathList:
       - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
-    nominalWeightFormula: "(483958.0/50788498.0)"
+    #nominalWeightFormula: "(483958.0/5078498.0)"   # 10% signal sample: livetime onbeam / offbeam
+    nominalWeightFormula: "(5343036.0/5078498.0)"   # livetime onbeam_unblinded_full / offbeam (events/*/Livetime)
   data:
     # zero weight: the onbeam data already contains the cosmics
     - name: "ZeroData_cosmics"
@@ -74,7 +81,7 @@
     tree: "events/offbeam/sideband"
     filePathList:
       - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
-    nominalWeightFormula: "((483958.0*(2.1433e+20/2.36124e+19))/50788498.0)"
+    nominalWeightFormula: "(5343036.0/5078498.0)"   # livetime onbeam_unblinded_full / offbeam (events/*/Livetime)
   data:
     # zero weight: the onbeam data already contains the cosmics
     - name: "ZeroData_cosmics_sideband"
@@ -100,7 +107,8 @@
     tree: "events/full/selected_nonmatched"
     filePathList:
       - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
-    nominalWeightFormula: "(2.36124e+19/7.095833928884415e+20)"
+    #nominalWeightFormula: "(2.36124e+19/7.095833928884415e+20)"   # 10% signal sample
+    nominalWeightFormula: "(2.1433e+20/7.095833928884415e+20)"   # 100% signal sample
   data:
     # zero weight: the onbeam data already contains these events
     - name: "ZeroData_nonmatched"
@@ -137,7 +145,8 @@
     filePathList:
       - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
     selectionCutFormula: "(reco_longest_track_start_dir_y/sqrt(reco_longest_track_start_dir_x*reco_longest_track_start_dir_x+reco_longest_track_start_dir_y*reco_longest_track_start_dir_y+reco_longest_track_start_dir_z*reco_longest_track_start_dir_z))>0.06"
-    nominalWeightFormula: "(2.36124e+19/1.7066936623234548e+19)"
+    #nominalWeightFormula: "(2.36124e+19/1.7066936623234548e+19)"   # 10% signal sample
+    nominalWeightFormula: "(2.1433e+20/1.7066936623234548e+19)"   # 100% signal sample
   data:
     # zero weight: the onbeam data already contains the rock muons
     - name: "ZeroData_rock"

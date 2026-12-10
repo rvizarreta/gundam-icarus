@@ -378,6 +378,53 @@ study_muon_angle_Asimov() {
       -n 1000
 }
 
+# --- Wiki page: Muon Angle | Fake Data | Asimov ---
+study_dpTT_Asimov() {
+  step "dpTT_Asimov/fit" \
+    gundamFitter -c RunConfigs/dpTT/Asimov_Containment/config_Fitter_FakeData_dpTT.yaml -o asimov_dpTT_containment.root -a || return 1
+  step "dpTT_Asimov/xsec" \
+    gundamCalcXsec -c RunConfigs/dpTT/Asimov_Containment/config_CalcXSec_FakeData_dpTT.yaml -f asimov_dpTT_containment.root -n 10000 -o asimov_XSec_dpTT_containment.root --use-bf-as-xsec --TurnRecoOnlyOff
+  step "dpTT_Asimov/prefit" \
+    gundamToyGenerator -c RunConfigs/dpTT/Asimov_Containment/config_ToyGenerator_FakeData_dpTT.yaml \
+      -f asimov_dpTT_containment.root \
+      -o prefit_asimov_dpTT_containment.root \
+      -s 1  -t 8 \
+      --use-prefit \
+      --use-data-entry Asimov \
+      -n 1000
+  step "dpTT_Asimov/postfit" \
+    gundamToyGenerator -c RunConfigs/dpTT/Asimov_Containment/config_ToyGenerator_FakeData_dpTT.yaml \
+      -f asimov_dpTT_containment.root \
+      -o postfit_asimov_dpTT_containment.root \
+      -s 1  -t 8 \
+      --use-bf \
+      --use-data-entry Asimov \
+      -n 1000
+}
+# --- Wiki page: Muon Angle | Fake Data | Asimov ---
+study_dphiT_Asimov() {
+  step "dphiT_Asimov/fit" \
+    gundamFitter -c RunConfigs/dphiT/Asimov_Containment/config_Fitter_FakeData_dphiT.yaml -o asimov_dphiT_containment.root -a || return 1
+  step "dphiT_Asimov/xsec" \
+    gundamCalcXsec -c RunConfigs/dphiT/Asimov_Containment/config_CalcXSec_FakeData_dphiT.yaml -f asimov_dphiT_containment.root -n 10000 -o asimov_XSec_dphiT_containment.root --use-bf-as-xsec --TurnRecoOnlyOff
+  step "dphiT_Asimov/prefit" \
+    gundamToyGenerator -c RunConfigs/dphiT/Asimov_Containment/config_ToyGenerator_FakeData_dphiT.yaml \
+      -f asimov_dphiT_containment.root \
+      -o prefit_asimov_dphiT_containment.root \
+      -s 1  -t 8 \
+      --use-prefit \
+      --use-data-entry Asimov \
+      -n 1000
+  step "dphiT_Asimov/postfit" \
+    gundamToyGenerator -c RunConfigs/dphiT/Asimov_Containment/config_ToyGenerator_FakeData_dphiT.yaml \
+      -f asimov_dphiT_containment.root \
+      -o postfit_asimov_dphiT_containment.root \
+      -s 1  -t 8 \
+      --use-bf \
+      --use-data-entry Asimov \
+      -n 1000
+}
+
 # --- Wiki page: Proton Momentum | Fake Data | Asimov ---
 study_proton_momentum_Asimov() {
   step "proton_momentum_Asimov/fit" \
@@ -584,6 +631,7 @@ ALL_STUDIES=(
   dpT_QE dpT_QE_dpT dpT_QE_Pp dpT_RES dpT_RES_dpT
   dalphaT_Asimov dalphaT_Asimov_2D
   muon_angle_Asimov proton_momentum_Asimov opening_angle_Asimov
+  dpTT_Asimov dphiT_Asimov
 )
 REAL_STUDIES=(
   dpT_RealData dalphaT_RealData dpTT_RealData dphiT_RealData muon_angle_RealData proton_momentum_RealData opening_angle_RealData

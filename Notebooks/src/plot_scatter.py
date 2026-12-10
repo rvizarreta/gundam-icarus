@@ -225,7 +225,8 @@ def plot_scatter(filename, is_cross_section, hist_path, xlabel, ylabel, bin_edge
                        show_prior=False, prior_hist_path=None, prior_label='Pre-fit value',
                        prior_color='salmon', prior_alpha=0.6,
                        hist_style=None, margins=(0.75, 0.20, 0.53, 0.50),
-                       subtitle='__default__', legend_in_header=False):
+                       subtitle='__default__', legend_in_header=False,
+                       binary_grid_files=None, binary_grid_hist_path=None):
     """
     Plot cross-section data from a ROOT file with error bars.
 
@@ -290,13 +291,26 @@ def plot_scatter(filename, is_cross_section, hist_path, xlabel, ylabel, bin_edge
     figsize : tuple, optional
         Figure size. Default (5.4, 4.5) with hist_style, (5, 4) otherwise.
 
+    binary_grid_files : list of str, optional
+        calcXsec outputs of the discrete binary-dial grid (VecFFCCQEshape, DecayAngMEC,
+        Theta_Delta2Npi each fixed at 0 or 1: 8 files, made by run_binary_grid.sh). If given,
+        the model systematic sigma_grid = (max - min)/2 of the best-fit cross section across
+        the files is added in quadrature to the error of each bin:
+            sigma_total = sqrt(sigma_fit**2 + sigma_grid**2).
+        The central value is NOT changed: it stays the one in `filename`. The returned
+        bin_errors_raw are the combined errors, so chi2s computed downstream from them
+        include the grid term. Default None: no change.
+    binary_grid_hist_path : str, optional
+        Histogram path inside the grid files. Default: same as hist_path.
+
     Returns
     -------
     fig, ax : matplotlib figure and axis objects
     bin_values_raw : np.ndarray
         Raw bin values (before scaling_power_of_10 applied)
     bin_errors_raw : np.ndarray
-        Raw bin errors (before scaling_power_of_10 applied)
+        Raw bin errors (before scaling_power_of_10 applied); fit error combined with the
+        binary-grid half-spread when binary_grid_files is given
     """
     # Open the ROOT file
     file = uproot.open(filename)
@@ -311,6 +325,27 @@ def plot_scatter(filename, is_cross_section, hist_path, xlabel, ylabel, bin_edge
     else:
         bin_values_raw = hist.values()
         bin_errors_raw = hist.errors()
+
+    # Binary-dial grid: half-spread of the best-fit cross section across the grid files,
+    # added in quadrature to the fit error. Central value unchanged.
+    if binary_grid_files is not None:
+        if len(binary_grid_files) != 8:
+            raise ValueError(f"binary_grid_files should hold the 8 grid points, got {len(binary_grid_files)}")
+        grid_path = hist_path if binary_grid_hist_path is None else binary_grid_hist_path
+        grid = []
+        for gf in binary_grid_files:
+            gv = uproot.open(gf)[grid_path].values()
+            grid.append(gv[:-1] if remove_last_bin else gv)
+        grid = np.array(grid)
+        if grid.shape[1] != len(bin_values_raw):
+            raise ValueError("binary-grid histograms have a different number of bins than the nominal one")
+        sigma_fit = bin_errors_raw
+        sigma_grid = (grid.max(axis=0) - grid.min(axis=0)) / 2
+        bin_errors_raw = np.sqrt(sigma_fit**2 + sigma_grid**2)
+        print("Binary-dial grid (half-spread of 8 fits, added in quadrature; central value unchanged)")
+        print(f"{'bin':>4} {'fit err %':>10} {'grid %':>8} {'total %':>8} {'growth %':>9}")
+        for i, (v, a, g, t) in enumerate(zip(bin_values_raw, sigma_fit, sigma_grid, bin_errors_raw)):
+            print(f"{i+1:>4} {100*a/v:>10.2f} {100*g/v:>8.2f} {100*t/v:>8.2f} {100*(t/a-1):>9.2f}")
 
     # Apply scaling for plotting
     if is_cross_section:

@@ -4,10 +4,10 @@ import matplotlib.pyplot as plt
 from matplotlib.colors import TwoSlopeNorm
 import re
 try:
-    from src.plot_gundam_stacked import _STYLE_RC, _mark_header
+    from src.plot_gundam_stacked import _STYLE_RC, _mark_header, _header_word
     from src.plot_scatter import _wrap_axis_label
 except ImportError:
-    from plot_gundam_stacked import _STYLE_RC, _mark_header
+    from plot_gundam_stacked import _STYLE_RC, _mark_header, _header_word
     from plot_scatter import _wrap_axis_label
 
 plt.style.use(
@@ -360,7 +360,7 @@ def _matrix_hist_style(matrix, labels, norm, cmap, cb_label, cb_ticks, label_nam
         # units of an axes, so it is drawn on a transparent helper axes whose top edge is the
         # top edge of the matrix and whose height (4 in) gives the same 0.1 in offset.
         if title_line1:
-            word = 'DATA' if 'data' in title_line1.lower() else 'MC'
+            word = _header_word(title_line1)
             title = r'$\bf{ICARUS}$ ' + word + '\n' + (subtitle if subtitle else ' ')
             hh, hw = 4.0, 4.5
             hax = fig.add_axes([m_left / W, (H - m_top - hh) / H, hw / W, hh / H], facecolor='none')

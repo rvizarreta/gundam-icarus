@@ -1,0 +1,21 @@
+# N-X (noFlux, noSyst): copy of fitSamples_true_opening_angle.yaml with the flux-integral stdDev set to 0.
+fitSampleList:
+  - name: "True_opening_angle_XS"
+    isEnabled: true
+    binning: "${GUNDAM_CONFIG_DIR}/binnings/binning_true_opening_angle.txt"
+
+    selectionCuts: ""
+
+    dataSets: ["ICARUS_NuMI_1muNp0pi_signal"]
+    parameterSetName: "Template Parameter true_opening_angle_cos"
+    yAxis: "#frac{d #sigma}{d cos#theta_{#mu p}} #frac{cm^{2}}{Ar}"
+    normaliseParameterList:
+      - name: "Constant flux"
+        isEnabled: true
+
+        meanValue: 5.191500e+11 # (numu+numubar)/cm², same value as fitSamples_true_dpT.yaml (observable independent)
+        stdDev: 0 # N-X: flux-integral uncertainty switched off (Howard, Kiyoung)
+
+      - name: "Number of targets"
+        meanValue: 4.721444e+30
+        stdDev: 9.4281120e+27

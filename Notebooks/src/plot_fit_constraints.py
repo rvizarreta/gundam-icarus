@@ -4,10 +4,10 @@ import re
 import matplotlib.pyplot as plt
 from matplotlib.container import ErrorbarContainer
 try:
-    from src.plot_gundam_stacked import _STYLE_RC, _mark_header
+    from src.plot_gundam_stacked import _STYLE_RC, _mark_header, _header_word
     from src.plot_scatter import _MarkerOnlyErrorbarHandler, _wrap_axis_label
 except ImportError:
-    from plot_gundam_stacked import _STYLE_RC, _mark_header
+    from plot_gundam_stacked import _STYLE_RC, _mark_header, _header_word
     from plot_scatter import _MarkerOnlyErrorbarHandler, _wrap_axis_label
 plt.style.use("/Users/rvizarreta/Library/CloudStorage/GoogleDrive-rvizarreta14@gmail.com/My Drive/🏛 PhD Repository/🚀 Research/🤖 Experiments&Projects/ICARUS/ICARUS_CC0pi_GUNDAM/gundam-icarus/style.mplstyle")
 
@@ -364,7 +364,7 @@ def _fit_constraints_hist_style(prefit_values, prefit_errors, postfit_values, po
                                ms=4.5, cap=4, lw=1.0, xerr_size=0.6, yerr_size=0.45)})
 
         if title_line1:
-            word = 'DATA' if 'data' in title_line1.lower() else 'MC'
+            word = _header_word(title_line1)
             title = r'$\bf{ICARUS}$ ' + word + '\n' + (subtitle if subtitle else ' ')
             sub_artist = _mark_header(ax, title, fontsize=10, va='baseline')
             # The second line of the header must not run into the legend.

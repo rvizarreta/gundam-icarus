@@ -103,22 +103,44 @@ def _draw_error_boxes(ax, x, y, xerr, yerr, **kwargs):
     ax.add_collection(PatchCollection(boxes, **kwargs))
 
 
+def _badge_color(word):
+    """Box colour of the header word: MOCK DATA black, DATA forestgreen, MC / MC ASIMOV blue."""
+    w = word.lower()
+    if 'mock' in w:
+        return 'black'
+    if 'data' in w:
+        return 'forestgreen'
+    return 'blue'
+
+
+def _header_word(title_line1):
+    """Header box word from a title: 'MOCK DATA', 'MC ASIMOV', 'DATA' or 'MC'."""
+    t = title_line1.lower()
+    if 'mock' in t:
+        return 'MOCK DATA'
+    if 'asimov' in t:
+        return 'MC ASIMOV'
+    if 'data' in t:
+        return 'DATA'
+    return 'MC'
+
+
 def _mark_header(ax, label, fontsize=10, va='baseline', subtitle_fontsize=10):
     """
     Header at the top left of the axes, same layout as the selection plots:
     '$\\bf{ICARUS}$ DATA <rest>' on the first line (ICARUS bold black, DATA in
     white bold on a rounded box, <rest> regular black) and a second line
-    (the sample) in regular black. 'DATA' gets a forestgreen box, anything else
-    (MC) a blue one. A label that does not follow this pattern is drawn as
+    (the sample) in regular black. 'DATA' gets a forestgreen box, 'MOCK DATA' a black one,
+    'MC' and 'MC ASIMOV' a blue one. A label that does not follow this pattern is drawn as
     plain text.
     """
     yrange = ax.get_ylim()
     usey = yrange[1] + 0.025 * (yrange[1] - yrange[0])
     xrange = ax.get_xlim()
     usex = xrange[0] + 0.025 * (xrange[1] - xrange[0])
-    color = 'forestgreen' if 'data' in label.lower() else 'blue'
     first, _, subtitle = label.partition('\n')
-    m = re.match(r'^(\$\\bf\{([^}]*)\}\$)\s+(\S+)(?:\s+(.*))?$', first)
+    m = re.match(r'^(\$\\bf\{([^}]*)\}\$)\s+(MOCK DATA|MC ASIMOV|\S+)(?:\s+(.*))?$', first)
+    color = _badge_color(m.group(3) if m is not None else label)
     if m is not None:
         try:
             renderer = ax.figure.canvas.get_renderer()

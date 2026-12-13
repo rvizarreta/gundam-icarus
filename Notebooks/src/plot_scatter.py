@@ -7,9 +7,9 @@ from matplotlib.container import ErrorbarContainer
 
 # Design of the histogram plots (plot_gundam_stacked): same rcParams and same header.
 try:
-    from src.plot_gundam_stacked import _STYLE_RC, _mark_header
+    from src.plot_gundam_stacked import _STYLE_RC, _mark_header, _header_word
 except ImportError:
-    from plot_gundam_stacked import _STYLE_RC, _mark_header
+    from plot_gundam_stacked import _STYLE_RC, _mark_header, _header_word
 
 
 class _MarkerOnlyErrorbarHandler(HandlerErrorbar):
@@ -181,7 +181,7 @@ def _plot_scatter_hist_style(bin_centers, bin_widths, bin_edges_array, bin_value
             # given title is not a data one) on the first line, the sample name on the second
             # (e.g. 'nu_mu CC0pi | Cross Section'). The rest of title_line1 (experiment tag,
             # 'Work-in-Progress') is not drawn.
-            word = 'DATA' if 'data' in title_line1.lower() else 'MC'
+            word = _header_word(title_line1)
             title = r'$\bf{ICARUS}$ ' + word + '\n' + (subtitle if subtitle else ' ')
             yr, xr = ax.get_ylim(), ax.get_xlim()
             usey = yr[1] + 0.025 * (yr[1] - yr[0])

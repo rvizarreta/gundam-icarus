@@ -23,7 +23,7 @@ fitterEngineConfig:
     # jointProbability
     jointProbabilityConfig:
       #type: "PoissonLLH"
-      type: "BarlowLLH"
+      type: "BarlowLLH_BANFF_OA2021"
 
     # dataSetManager
     propagatorConfig:

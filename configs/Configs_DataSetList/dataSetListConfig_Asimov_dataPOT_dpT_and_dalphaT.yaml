@@ -1,0 +1,156 @@
+# Joint (correlated 1D) dpT + dalphaT fit: data-POT Asimov (2.1433e20 POT).
+# The first 8 datasets are dataSetListConfig_Asimov_dataPOT.yaml unchanged; they feed the dpT samples.
+# The last 8 are identical copies ("__dalphaT" suffix) that feed the dalphaT samples, so every event
+# enters both observables. StatCovariance matches the copies to the originals through the name before
+# "__" (ICARUS patch statcov_source_matching.patch); do not use "__" anywhere else in a dataset name.
+# GENIE/flux/detector dials list these copy names in their applyOnDataSets.
+- name: ICARUS_NuMI_1muNp0pi_selection
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/full/selected
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: ((ppfx_cv_weight) * (2.1433e+20/7.095833928884415e+20))
+- name: ICARUS_NuMI_1muNp0pi_sideband
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/full/sideband
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: ((ppfx_cv_weight) * (2.1433e+20/7.095833928884415e+20))
+- name: ICARUS_NuMI_1muNp0pi_cosmics
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/offbeam/selected
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (5343036.0/5078498.0)
+- name: ICARUS_NuMI_1muNp0pi_cosmics_sideband
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/offbeam/sideband
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (5343036.0/5078498.0)
+- name: ICARUS_NuMI_1muNp0pi_nonmatched
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/full/selected_nonmatched
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (2.1433e+20/7.095833928884415e+20)
+- name: ICARUS_NuMI_1muNp0pi_nonmatched_sideband
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/full/sideband_nonmatched
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (2.1433e+20/7.095833928884415e+20)
+- name: ICARUS_NuMI_1muNp0pi_rock
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/rock/selected
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    selectionCutFormula: (reco_longest_track_start_dir_y/sqrt(reco_longest_track_start_dir_x*reco_longest_track_start_dir_x+reco_longest_track_start_dir_y*reco_longest_track_start_dir_y+reco_longest_track_start_dir_z*reco_longest_track_start_dir_z))>0.06
+    nominalWeightFormula: (2.1433e+20/1.7066936623234548e+19)
+- name: ICARUS_NuMI_1muNp0pi_rock_sideband
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/rock/sideband
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    selectionCutFormula: (reco_longest_track_start_dir_y/sqrt(reco_longest_track_start_dir_x*reco_longest_track_start_dir_x+reco_longest_track_start_dir_y*reco_longest_track_start_dir_y+reco_longest_track_start_dir_z*reco_longest_track_start_dir_z))>0.06
+    nominalWeightFormula: (2.1433e+20/1.7066936623234548e+19)
+
+# ---- copies for the dalphaT samples ----
+- name: ICARUS_NuMI_1muNp0pi_selection__dalphaT
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/full/selected
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: ((ppfx_cv_weight) * (2.1433e+20/7.095833928884415e+20))
+- name: ICARUS_NuMI_1muNp0pi_sideband__dalphaT
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/full/sideband
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: ((ppfx_cv_weight) * (2.1433e+20/7.095833928884415e+20))
+- name: ICARUS_NuMI_1muNp0pi_cosmics__dalphaT
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/offbeam/selected
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (5343036.0/5078498.0)
+- name: ICARUS_NuMI_1muNp0pi_cosmics_sideband__dalphaT
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/offbeam/sideband
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (5343036.0/5078498.0)
+- name: ICARUS_NuMI_1muNp0pi_nonmatched__dalphaT
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/full/selected_nonmatched
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (2.1433e+20/7.095833928884415e+20)
+- name: ICARUS_NuMI_1muNp0pi_nonmatched_sideband__dalphaT
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/full/sideband_nonmatched
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (2.1433e+20/7.095833928884415e+20)
+- name: ICARUS_NuMI_1muNp0pi_rock__dalphaT
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/rock/selected
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    selectionCutFormula: (reco_longest_track_start_dir_y/sqrt(reco_longest_track_start_dir_x*reco_longest_track_start_dir_x+reco_longest_track_start_dir_y*reco_longest_track_start_dir_y+reco_longest_track_start_dir_z*reco_longest_track_start_dir_z))>0.06
+    nominalWeightFormula: (2.1433e+20/1.7066936623234548e+19)
+- name: ICARUS_NuMI_1muNp0pi_rock_sideband__dalphaT
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/rock/sideband
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    selectionCutFormula: (reco_longest_track_start_dir_y/sqrt(reco_longest_track_start_dir_x*reco_longest_track_start_dir_x+reco_longest_track_start_dir_y*reco_longest_track_start_dir_y+reco_longest_track_start_dir_z*reco_longest_track_start_dir_z))>0.06
+    nominalWeightFormula: (2.1433e+20/1.7066936623234548e+19)

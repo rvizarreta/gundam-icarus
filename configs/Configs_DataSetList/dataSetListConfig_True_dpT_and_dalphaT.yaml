@@ -1,0 +1,17 @@
+# Joint dpT + dalphaT cross-section extraction: dataSetListConfig_True.yaml plus an identical copy
+# ("__dalphaT") for the dalphaT true sample, as in Howard's True_Dataset0 / True_Dataset1.
+- name: "ICARUS_NuMI_1muNp0pi_signal"
+
+  mc:
+    tree: "events/full/signal"
+    filePathList:
+      - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
+    nominalWeightFormula: "(ppfx_cv_weight)"
+
+- name: "ICARUS_NuMI_1muNp0pi_signal__dalphaT"
+
+  mc:
+    tree: "events/full/signal"
+    filePathList:
+      - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
+    nominalWeightFormula: "(ppfx_cv_weight)"

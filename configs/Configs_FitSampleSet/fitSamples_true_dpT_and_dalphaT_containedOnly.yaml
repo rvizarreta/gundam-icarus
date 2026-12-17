@@ -1,0 +1,43 @@
+# Joint dpT + dalphaT cross-section extraction (contained muon, true p_mu < 0.8 GeV/c).
+# The true samples of fitSamples_true_dpT_containedOnly.yaml and fitSamples_true_dalphaT_deg_containedOnly.yaml;
+# the dalphaT one reads the "__dalphaT" copy of the signal dataset.
+fitSampleList:
+  - name: "True_dpT_XS"
+    isEnabled: true
+    binning: "${GUNDAM_CONFIG_DIR}/binnings/binning_true_dpT_contained.txt"
+
+    selectionCuts: "true_leading_primary_muon_momentum<0.8"
+
+    dataSets: ["ICARUS_NuMI_1muNp0pi_signal"]
+    parameterSetName: "Template Parameter true_dpT_lp_genie contained"
+    yAxis: "#frac{d #sigma}{d #delta p_{T}} #frac{cm^{2}}{(MeV/c)Ar}"
+    normaliseParameterList:
+      - name: "Constant flux"
+        isEnabled: true
+
+        meanValue: 5.191500e+11 # (numu+numubar)/cm², same value as fitSamples_true_dpT.yaml (observable independent)
+        stdDev: 5.78333e+10   # 11.14% of meanValue (Howard technote: 11.01% hadron production (+) 1.72% beam focusing)
+
+      - name: "Number of targets"
+        meanValue: 4.721444e+30
+        stdDev: 9.4281120e+27
+
+  - name: "True_dalphaT_XS"
+    isEnabled: true
+    binning: "${GUNDAM_CONFIG_DIR}/binnings/binning_true_dalphaT_deg_contained.txt"
+
+    selectionCuts: "true_leading_primary_muon_momentum<0.8"
+
+    dataSets: ["ICARUS_NuMI_1muNp0pi_signal__dalphaT"]
+    parameterSetName: "Template Parameter true_dalphaT_deg contained"
+    yAxis: "#frac{d #sigma}{d #delta #alpha_{T}} #frac{cm^{2}}{deg Ar}"
+    normaliseParameterList:
+      - name: "Constant flux"
+        isEnabled: true
+
+        meanValue: 5.191500e+11 # (numu+numubar)/cm², same value as fitSamples_true_dpT.yaml (observable independent)
+        stdDev: 5.78333e+10   # 11.14% of meanValue (Howard technote: 11.01% hadron production (+) 1.72% beam focusing)
+
+      - name: "Number of targets"
+        meanValue: 4.721444e+30
+        stdDev: 9.4281120e+27

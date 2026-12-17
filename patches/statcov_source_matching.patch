@@ -1,0 +1,115 @@
+--- a/src/StatisticalInference/JointProbability/include/StatCovariance.h
++++ b/src/StatisticalInference/JointProbability/include/StatCovariance.h
+@@ -28,6 +28,25 @@
+     TMatrixTSym<double> Cov_MC_Nominal;
+     TMatrixTSym<double> Cov_FakeData_Nominal;
+ 
++    // [ICARUS patch] source id of each dataset (index = dataset index).
++    // Copies of the same dataset ("NAME" and "NAME__suffix") share the same id,
++    // different trees get different ids. Filled by LikelihoodInterface.
++    // If empty, the original behaviour (match on entry only) is kept.
++    std::vector<int> _sourceIdOfDataset;
++
++    static int sourceIdOf(const std::vector<int>& sourceIds_, int datasetIndex_){
++      if( datasetIndex_ < 0 or datasetIndex_ >= int(sourceIds_.size()) ) return -1;
++      return sourceIds_[datasetIndex_];
++    }
++    // Two events are the same physical event if they come from the same source tree
++    // and have the same entry in that tree.
++    static bool isSameEvent(const std::vector<int>& sourceIds_,
++                            const EventUtils::Indices& a_, const EventUtils::Indices& b_){
++      if( a_.entry != b_.entry ) return false;
++      if( sourceIds_.empty() ) return true;
++      return sourceIdOf(sourceIds_, a_.dataset) == sourceIdOf(sourceIds_, b_.dataset);
++    }
++
+     void fillBinningInfos(const std::vector<SamplePair>& vec_samplepairs){
+ 
+       int NBinsForEachSamplePair[vec_samplepairs.size()];
+@@ -81,7 +100,7 @@
+             EventUtils::Indices& EvtIndices_i = EvtList_i->getIndices();
+             for(Event* EvtList_j: vec_DataEvtList_j){
+               EventUtils::Indices& EvtIndices_j = EvtList_j->getIndices();
+-              if(EvtIndices_i.entry==EvtIndices_j.entry){
++              if(isSameEvent(_sourceIdOfDataset, EvtIndices_i, EvtIndices_j)){
+                 _arr_DataPtrs[idx_global_i][idx_global_j].push_back( EvtList_i );
+               }
+             }
+@@ -92,7 +111,7 @@
+             EventUtils::Indices& EvtIndices_i = EvtList_i->getIndices();
+             for(Event* EvtList_j: vec_MCEvtList_j){
+               EventUtils::Indices& EvtIndices_j = EvtList_j->getIndices();
+-              if(EvtIndices_i.entry==EvtIndices_j.entry){
++              if(isSameEvent(_sourceIdOfDataset, EvtIndices_i, EvtIndices_j)){
+                 _arr_MCPtrs[idx_global_i][idx_global_j].push_back( EvtList_i );
+               }
+             }
+--- a/src/StatisticalInference/Likelihood/src/LikelihoodInterface.cpp
++++ b/src/StatisticalInference/Likelihood/src/LikelihoodInterface.cpp
+@@ -16,6 +16,32 @@
+ 
+ #include "Logger.h"
+ 
++#include <map>
++
++
++// [ICARUS patch] StatCovariance event matching.
++// Events are matched across samples by tree entry. When samples are built from
++// several trees (selected, sideband, offbeam, rock...), equal entries from
++// different trees are different events. A dataset name "NAME__suffix" is
++// treated as a copy of dataset "NAME" (same tree), so it gets the same source id.
++template<class DatasetList>
++static std::vector<int> buildStatCovSourceIds(const DatasetList& datasetList_){
++  std::vector<int> out;
++  std::map<std::string, int> idOfKey;
++  for( const auto& dataSet : datasetList_ ){
++    std::string key = dataSet.getName();
++    auto pos = key.find("__");
++    if( pos != std::string::npos ) key = key.substr(0, pos);
++    if( idOfKey.find(key) == idOfKey.end() ){ int newId = int(idOfKey.size()); idOfKey[key] = newId; }
++    int idx = dataSet.getDataSetIndex();
++    if( idx >= int(out.size()) ) out.resize(idx + 1, -1);
++    out[idx] = idOfKey[key];
++    LogInfo << "[StatCov source] dataset " << idx << " \"" << dataSet.getName()
++            << "\" -> source \"" << key << "\" (id " << idOfKey[key] << ")" << std::endl;
++  }
++  return out;
++}
++
+ 
+ void LikelihoodInterface::configureImpl(){
+ 
+@@ -178,6 +204,7 @@
+     if(not statCovPtr->_isInitialized){
+       if( _IsSimFitToy_ ) statCovPtr->_useFakeData = true;
+       if( _StatCovDiagOnly_ ) statCovPtr->_diagOnly = true;
++      statCovPtr->_sourceIdOfDataset = buildStatCovSourceIds(_datasetList_);
+       statCovPtr->fillEventPtrs( _samplePairList_ );
+     }
+     _buffer_.statLikelihood += _jointProbabilityPtr_->eval( _samplePairList_ );
+@@ -680,6 +707,7 @@
+ }
+ void LikelihoodInterface::throwStatErrors_SimFitToy(Propagator& propagator_){
+   LogInfo << "Throwing statistical error for SimFitToy..." << std::endl;
++  const std::vector<int> statCovSourceIds = buildStatCovSourceIds(_datasetList_); // [ICARUS patch]
+ 
+   std::vector<Sample>& vec_samples = propagator_.getSampleSet().getSampleList();
+ 
+@@ -723,7 +751,7 @@
+         EventUtils::Indices& EvtIndices_i = EvtList_i->getIndices();
+         for(Event* EvtList_j: vec_EvtList_j){
+           EventUtils::Indices& EvtIndices_j = EvtList_j->getIndices();
+-          if(EvtIndices_i.entry==EvtIndices_j.entry){
++          if(JointProbability::StatCovariance::isSameEvent(statCovSourceIds, EvtIndices_i, EvtIndices_j)){
+ 
+             bool Is_i_Thrown = EvtList_i->StatThrown;
+             bool Is_j_Thrown = EvtList_j->StatThrown;
+@@ -808,7 +836,7 @@
+         EventUtils::Indices& EvtIndices_i = EvtList_i->getIndices();
+         for(Event* EvtList_j: vec_EvtList_j){
+           EventUtils::Indices& EvtIndices_j = EvtList_j->getIndices();
+-          if(EvtIndices_i.entry==EvtIndices_j.entry){
++          if(JointProbability::StatCovariance::isSameEvent(statCovSourceIds, EvtIndices_i, EvtIndices_j)){
+ 
+             if( !(EvtList_i->StatThrown) ){
+               EvtList_i->getWeights().current *= ThisStatThrowSF;

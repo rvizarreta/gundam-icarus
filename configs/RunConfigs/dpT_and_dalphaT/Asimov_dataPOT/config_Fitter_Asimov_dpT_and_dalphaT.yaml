@@ -12,7 +12,7 @@ fitterEngineConfig:
 
     propagatorConfig:
       parametersManagerConfig:
-        parameterSetList: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSetList/parameterSetList_true_dpT_and_dalphaT_containedOnly.yaml"
+        parameterSetList: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSetList/parameterSetList_true_dpT_and_dalphaT_containedOnly_sumReg.yaml"
       fitSampleSetConfig: "${GUNDAM_CONFIG_DIR}/Configs_FitSampleSet/fitSamples_reco_dpT_and_dalphaT_containedOnly.yaml"
 
       showEventBreakdown: true

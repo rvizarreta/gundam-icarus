@@ -1,0 +1,48 @@
+# Joint (correlated 1D) dpT + dalphaT fit, REAL DATA (full unblinded Run 2), contained muon with p_mu < 0.8 GeV/c.
+# Built from RunConfigs/dpT/RealData_Containment/config_Fitter_RealData_dpT.yaml. Changes:
+#  - jointProbability StatCovariance (Howard's joint fits) instead of BarlowLLH_BANFF_OA2021: one stat covariance
+#    (data + MC stat) over all bins of the 4 samples, off-diagonal terms from the events shared by the dpT and
+#    dalphaT samples. Needs patches/statcov_source_matching.patch in the GUNDAM build.
+#  - dataset list with the "__dalphaT" copies, joint fit samples, both template sets, joint plot config.
+# Validated first on the data-POT Asimov (RunConfigs/dpT_and_dalphaT/Asimov_dataPOT): closure at 1, stat covariance
+# with zero selection x sideband blocks.
+
+#outputFolder: "${GUNDAM_CONFIG_DIR}/output/"
+minGundamVersion: 1.9.0
+
+fitterEngineConfig:
+
+  # minimizer
+  minimizerConfig: "${GUNDAM_CONFIG_DIR}/Configs_Minimizer/default_minimizer.yaml"
+
+  # likelihoodInterface
+  likelihoodInterfaceConfig:
+
+    # jointProbability
+    jointProbabilityConfig:
+      type: "StatCovariance"
+
+    # dataSetManager
+    propagatorConfig:
+      parametersManagerConfig:
+        parameterSetList: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSetList/parameterSetList_true_dpT_and_dalphaT_containedOnly.yaml"
+      fitSampleSetConfig: "${GUNDAM_CONFIG_DIR}/Configs_FitSampleSet/fitSamples_reco_dpT_and_dalphaT_containedOnly.yaml"
+
+      showEventBreakdown: true
+      debugPrintLoadedEvents: true
+
+    enableStatThrowInToys: false
+    enableEventMcThrow: false
+
+    dataSetList: "${GUNDAM_CONFIG_DIR}/Configs_DataSetList/dataSetListConfig_RealData_dpT_and_dalphaT.yaml"
+    plotGeneratorConfig: "${GUNDAM_CONFIG_DIR}/Configs_PlotGenerator/plotConfigs_reco_dpT_and_dalphaT.yaml"
+
+  ## "_enablePca_" is set by {"enablePca"}, {"runPcaCheck"}, {"fixGhostFitParameters"}
+  enablePca: true
+
+  ## "_pcaDeltaChi2Threshold_"
+  pcaDeltaChi2Threshold: 1E-4
+
+  enablePreFitScan: false
+  # same as the single-observable real-data fits
+  enablePostFitScan: true

@@ -12,7 +12,7 @@ fitterEngineConfig:
 
     propagatorConfig:
       parametersManagerConfig:
-        parameterSetList: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSetList/parameterSetList_true_muon_angle_and_opening_angle.yaml"
+        parameterSetList: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSetList/parameterSetList_true_muon_angle_and_opening_angle_sumReg.yaml"
       fitSampleSetConfig: "${GUNDAM_CONFIG_DIR}/Configs_FitSampleSet/fitSamples_reco_muon_angle_and_opening_angle.yaml"
 
       showEventBreakdown: true
@@ -20,6 +20,7 @@ fitterEngineConfig:
 
     enableStatThrowInToys: false
     enableEventMcThrow: false
+    throwAsimovFitParameters: false
 
     dataSetList: "${GUNDAM_CONFIG_DIR}/Configs_DataSetList/dataSetListConfig_RealData_muon_angle_and_opening_angle.yaml"
     plotGeneratorConfig: "${GUNDAM_CONFIG_DIR}/Configs_PlotGenerator/plotConfigs_reco_muon_angle_and_opening_angle.yaml"

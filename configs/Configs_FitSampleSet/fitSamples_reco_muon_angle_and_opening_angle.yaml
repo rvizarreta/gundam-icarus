@@ -1,0 +1,25 @@
+# Joint (correlated 1D) cos(theta_mu) + cos(theta_mu,p) fit, combined (contained + exiting) sample.
+# Samples of fitSamples_reco_muon_angle.yaml + fitSamples_reco_opening_angle.yaml; the opening-angle samples read the
+# "__opening_angle" dataset copies.
+fitSampleList:
+  - name: "selection_reco_muon_angle"
+    isEnabled: true
+    binning: "${GUNDAM_CONFIG_DIR}/binnings/binning_reco_leading_muon_angle.txt"
+    selectionCuts: "cut_type==1"
+    dataSets: ["ICARUS_NuMI_1muNp0pi_selection", "ICARUS_NuMI_1muNp0pi_cosmics", "ICARUS_NuMI_1muNp0pi_nonmatched", "ICARUS_NuMI_1muNp0pi_rock"]
+  - name: "sideband_reco_muon_angle"
+    isEnabled: true
+    binning: "${GUNDAM_CONFIG_DIR}/binnings/binning_reco_leading_muon_angle.txt"
+    selectionCuts: "cut_type==1"
+    dataSets: ["ICARUS_NuMI_1muNp0pi_sideband", "ICARUS_NuMI_1muNp0pi_cosmics_sideband", "ICARUS_NuMI_1muNp0pi_nonmatched_sideband", "ICARUS_NuMI_1muNp0pi_rock_sideband"]
+
+  - name: "selection_reco_opening_angle"
+    isEnabled: true
+    binning: "${GUNDAM_CONFIG_DIR}/binnings/binning_reco_opening_angle.txt"
+    selectionCuts: "cut_type==1"
+    dataSets: ["ICARUS_NuMI_1muNp0pi_selection__opening_angle", "ICARUS_NuMI_1muNp0pi_cosmics__opening_angle", "ICARUS_NuMI_1muNp0pi_nonmatched__opening_angle", "ICARUS_NuMI_1muNp0pi_rock__opening_angle"]
+  - name: "sideband_reco_opening_angle"
+    isEnabled: true
+    binning: "${GUNDAM_CONFIG_DIR}/binnings/binning_reco_opening_angle.txt"
+    selectionCuts: "cut_type==1"
+    dataSets: ["ICARUS_NuMI_1muNp0pi_sideband__opening_angle", "ICARUS_NuMI_1muNp0pi_cosmics_sideband__opening_angle", "ICARUS_NuMI_1muNp0pi_nonmatched_sideband__opening_angle", "ICARUS_NuMI_1muNp0pi_rock_sideband__opening_angle"]

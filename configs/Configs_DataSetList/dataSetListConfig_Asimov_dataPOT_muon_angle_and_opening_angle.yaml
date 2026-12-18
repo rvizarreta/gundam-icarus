@@ -1,0 +1,155 @@
+# Joint (correlated 1D) cos(theta_mu) + cos(theta_mu,p) fit, data-POT Asimov (2.1433e20 POT).
+# First 8 datasets: dataSetListConfig_Asimov_dataPOT.yaml unchanged (feed the muon-angle samples).
+# Last 8: identical copies ("__opening_angle") that feed the opening-angle samples. StatCovariance matches each copy to its
+# original through the name before "__" (patches/statcov_source_matching.patch).
+# If dataSetListConfig_Asimov_dataPOT.yaml changes, redo this file from it.
+- name: ICARUS_NuMI_1muNp0pi_selection
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/full/selected
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: ((ppfx_cv_weight) * (2.1433e+20/7.095833928884415e+20))
+- name: ICARUS_NuMI_1muNp0pi_sideband
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/full/sideband
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: ((ppfx_cv_weight) * (2.1433e+20/7.095833928884415e+20))
+- name: ICARUS_NuMI_1muNp0pi_cosmics
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/offbeam/selected
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (5343036.0/5078498.0)
+- name: ICARUS_NuMI_1muNp0pi_cosmics_sideband
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/offbeam/sideband
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (5343036.0/5078498.0)
+- name: ICARUS_NuMI_1muNp0pi_nonmatched
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/full/selected_nonmatched
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (2.1433e+20/7.095833928884415e+20)
+- name: ICARUS_NuMI_1muNp0pi_nonmatched_sideband
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/full/sideband_nonmatched
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (2.1433e+20/7.095833928884415e+20)
+- name: ICARUS_NuMI_1muNp0pi_rock
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/rock/selected
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    selectionCutFormula: (reco_longest_track_start_dir_y/sqrt(reco_longest_track_start_dir_x*reco_longest_track_start_dir_x+reco_longest_track_start_dir_y*reco_longest_track_start_dir_y+reco_longest_track_start_dir_z*reco_longest_track_start_dir_z))>0.06
+    nominalWeightFormula: (2.1433e+20/1.7066936623234548e+19)
+- name: ICARUS_NuMI_1muNp0pi_rock_sideband
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/rock/sideband
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    selectionCutFormula: (reco_longest_track_start_dir_y/sqrt(reco_longest_track_start_dir_x*reco_longest_track_start_dir_x+reco_longest_track_start_dir_y*reco_longest_track_start_dir_y+reco_longest_track_start_dir_z*reco_longest_track_start_dir_z))>0.06
+    nominalWeightFormula: (2.1433e+20/1.7066936623234548e+19)
+
+# ---- copies for the opening-angle samples ----
+- name: ICARUS_NuMI_1muNp0pi_selection__opening_angle
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/full/selected
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: ((ppfx_cv_weight) * (2.1433e+20/7.095833928884415e+20))
+- name: ICARUS_NuMI_1muNp0pi_sideband__opening_angle
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/full/sideband
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: ((ppfx_cv_weight) * (2.1433e+20/7.095833928884415e+20))
+- name: ICARUS_NuMI_1muNp0pi_cosmics__opening_angle
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/offbeam/selected
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (5343036.0/5078498.0)
+- name: ICARUS_NuMI_1muNp0pi_cosmics_sideband__opening_angle
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/offbeam/sideband
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (5343036.0/5078498.0)
+- name: ICARUS_NuMI_1muNp0pi_nonmatched__opening_angle
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/full/selected_nonmatched
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (2.1433e+20/7.095833928884415e+20)
+- name: ICARUS_NuMI_1muNp0pi_nonmatched_sideband__opening_angle
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/full/sideband_nonmatched
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (2.1433e+20/7.095833928884415e+20)
+- name: ICARUS_NuMI_1muNp0pi_rock__opening_angle
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/rock/selected
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    selectionCutFormula: (reco_longest_track_start_dir_y/sqrt(reco_longest_track_start_dir_x*reco_longest_track_start_dir_x+reco_longest_track_start_dir_y*reco_longest_track_start_dir_y+reco_longest_track_start_dir_z*reco_longest_track_start_dir_z))>0.06
+    nominalWeightFormula: (2.1433e+20/1.7066936623234548e+19)
+- name: ICARUS_NuMI_1muNp0pi_rock_sideband__opening_angle
+  isEnabled: true
+  selectedDataEntry: Asimov
+  showSelectedEventCount: true
+  mc:
+    tree: events/rock/sideband
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    selectionCutFormula: (reco_longest_track_start_dir_y/sqrt(reco_longest_track_start_dir_x*reco_longest_track_start_dir_x+reco_longest_track_start_dir_y*reco_longest_track_start_dir_y+reco_longest_track_start_dir_z*reco_longest_track_start_dir_z))>0.06
+    nominalWeightFormula: (2.1433e+20/1.7066936623234548e+19)

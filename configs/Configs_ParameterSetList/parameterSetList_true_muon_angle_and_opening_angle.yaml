@@ -1,0 +1,27 @@
+# Joint cos(theta_mu) + cos(theta_mu,p) fit: both template sets, everything else as in parameterSetList_true_muon_angle.yaml.
+# Both template sets use applyOnDataSets ["*"], so a signal event is weighted by the product of its two template parameters.
+# Template
+- "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/TemplateParameters/parameterSet_true_muon_angle.yaml"
+- "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/TemplateParameters/parameterSet_true_opening_angle.yaml"
+
+# BACKGROUND FIT -- same scheme as parameterSetList_true_dpT.yaml (bin-by-bin W/Q2 prior).
+# Built on true_generator_w / true_generator_q2, so it does not depend on the
+# measured observable and is shared with the dpT list. Only ONE of the three
+# background-fit variants may be enabled at a time (see the dpT list for details).
+# - "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/BackgroundFit/parameterSet_backgroundFit_true_q2.yaml"
+# - "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/BackgroundFit/parameterSet_backgroundFit_true_w.yaml"
+- "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/BackgroundFit/parameterSet_backgroundFit_true_w_binbybin.yaml"
+
+# GENIE
+- "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/GENIE/parameterSet_GENIE.yaml"
+
+# FLUX
+- "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/Flux/parameterSet_Flux.yaml"
+
+# DETECTOR SYSTEMATICS
+- "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/DetSys/parameterSet_DetSys.yaml"
+
+# GEANT4 hadron reinteraction ("fate") systematics
+- "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/G4/parameterSet_G4Proton.yaml"
+- "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/G4/parameterSet_G4Piplus.yaml"
+- "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/G4/parameterSet_G4Piminus.yaml"

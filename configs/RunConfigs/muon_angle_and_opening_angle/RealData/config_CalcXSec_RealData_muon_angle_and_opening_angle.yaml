@@ -1,0 +1,32 @@
+# Joint cos(theta_mu) + cos(theta_mu,p) cross-section extraction, REAL DATA. Same as
+# RunConfigs/muon_angle_and_opening_angle/Asimov_dataPOT/config_CalcXSec_Asimov_muon_angle_and_opening_angle.yaml (the extraction only reads
+# the post-fit file given with -f; the data set does not enter here). Each toy throws the joint post-fit covariance,
+# so the output covariance spans all cos(theta_mu) and cos(theta_mu,p) bins.
+# The likelihood type is not used to extract the cross section; PoissonLLH avoids building a StatCovariance on the true samples.
+
+#outputFolder: "${GUNDAM_CONFIG_DIR}/output/"
+minGundamVersion: 1.9.0
+
+xsecCalcConfig:
+  enableStatThrowInToys: true
+  enableEventMcThrow: true
+
+fitterEngineConfig:
+
+  # minimizer
+  minimizerConfig: "${GUNDAM_CONFIG_DIR}/Configs_Minimizer/default_minimizer.yaml"
+
+  # likelihoodInterface
+  likelihoodInterfaceConfig:
+
+    # jointProbability
+    jointProbabilityConfig:
+      type: "PoissonLLH"
+
+    # dataSetManager
+    propagatorConfig:
+      parametersManagerConfig:
+        parameterSetList: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSetList/parameterSetList_true_muon_angle_and_opening_angle.yaml"
+      fitSampleSetConfig: "${GUNDAM_CONFIG_DIR}/Configs_FitSampleSet/fitSamples_true_muon_angle_and_opening_angle.yaml"
+
+    dataSetList: "${GUNDAM_CONFIG_DIR}/Configs_DataSetList/dataSetListConfig_True_muon_angle_and_opening_angle.yaml"

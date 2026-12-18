@@ -1,0 +1,45 @@
+# Joint (correlated 1D) cos(theta_mu) + cos(theta_mu,p) fit, data-POT Asimov, combined (contained + exiting) sample.
+# Built from RunConfigs/muon_angle/Asimov_dataPOT_NminusX/config_Fitter_all_muon_angle.yaml. Changes:
+#  - jointProbability StatCovariance (Howard's joint fits): one stat covariance over all bins of the 4 samples,
+#    off-diagonal terms from the events shared by the cos(theta_mu) and cos(theta_mu,p) samples. Needs statcov_source_matching.patch.
+#  - dataset list with the "__opening_angle" copies, joint fit samples, both template sets, joint plot config.
+# The stat covariance (data and MC parts) is written to preFit/StatCov in the output file.
+
+#outputFolder: "${GUNDAM_CONFIG_DIR}/output/"
+minGundamVersion: 1.9.0
+
+fitterEngineConfig:
+
+  # minimizer
+  minimizerConfig: "${GUNDAM_CONFIG_DIR}/Configs_Minimizer/default_minimizer.yaml"
+
+  # likelihoodInterface
+  likelihoodInterfaceConfig:
+
+    # jointProbability
+    jointProbabilityConfig:
+      type: "StatCovariance"
+
+    # dataSetManager
+    propagatorConfig:
+      parametersManagerConfig:
+        parameterSetList: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSetList/parameterSetList_true_muon_angle_and_opening_angle.yaml"
+      fitSampleSetConfig: "${GUNDAM_CONFIG_DIR}/Configs_FitSampleSet/fitSamples_reco_muon_angle_and_opening_angle.yaml"
+
+      showEventBreakdown: true
+      debugPrintLoadedEvents: true
+
+    enableStatThrowInToys: false
+    enableEventMcThrow: false
+
+    dataSetList: "${GUNDAM_CONFIG_DIR}/Configs_DataSetList/dataSetListConfig_Asimov_dataPOT_muon_angle_and_opening_angle.yaml"
+    plotGeneratorConfig: "${GUNDAM_CONFIG_DIR}/Configs_PlotGenerator/plotConfigs_reco_muon_angle_and_opening_angle.yaml"
+
+  ## "_enablePca_" is set by {"enablePca"}, {"runPcaCheck"}, {"fixGhostFitParameters"}
+  enablePca: true
+
+  ## "_pcaDeltaChi2Threshold_"
+  pcaDeltaChi2Threshold: 1E-4
+
+  enablePreFitScan: false
+  enablePostFitScan: false

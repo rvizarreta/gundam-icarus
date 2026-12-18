@@ -1,0 +1,42 @@
+# Joint cos(theta_mu) + cos(theta_mu,p) cross-section extraction: the true samples of fitSamples_true_muon_angle.yaml and
+# fitSamples_true_opening_angle.yaml, the opening-angle one reading the "__opening_angle" copy of the signal dataset.
+fitSampleList:
+  - name: "True_muon_angle_XS"
+    isEnabled: true
+    binning: "${GUNDAM_CONFIG_DIR}/binnings/binning_true_muon_angle.txt"
+
+    selectionCuts: ""
+
+    dataSets: ["ICARUS_NuMI_1muNp0pi_signal"]
+    parameterSetName: "Template Parameter true_leading_primary_muon_cos_theta_mu"
+    yAxis: "#frac{d #sigma}{d cos#theta_{#mu}} #frac{cm^{2}}{Ar}"
+    normaliseParameterList:
+      - name: "Constant flux"
+        isEnabled: true
+
+        meanValue: 5.191500e+11 # (numu+numubar)/cm², same value as fitSamples_true_dpT.yaml (observable independent)
+        stdDev: 5.78333e+10   # 11.14% of meanValue (Howard technote: 11.01% hadron production (+) 1.72% beam focusing)
+
+      - name: "Number of targets"
+        meanValue: 4.721444e+30
+        stdDev: 9.4281120e+27
+
+  - name: "True_opening_angle_XS"
+    isEnabled: true
+    binning: "${GUNDAM_CONFIG_DIR}/binnings/binning_true_opening_angle.txt"
+
+    selectionCuts: ""
+
+    dataSets: ["ICARUS_NuMI_1muNp0pi_signal__opening_angle"]
+    parameterSetName: "Template Parameter true_opening_angle_cos"
+    yAxis: "#frac{d #sigma}{d cos#theta_{#mu p}} #frac{cm^{2}}{Ar}"
+    normaliseParameterList:
+      - name: "Constant flux"
+        isEnabled: true
+
+        meanValue: 5.191500e+11 # (numu+numubar)/cm², same value as fitSamples_true_dpT.yaml (observable independent)
+        stdDev: 5.78333e+10   # 11.14% of meanValue (Howard technote: 11.01% hadron production (+) 1.72% beam focusing)
+
+      - name: "Number of targets"
+        meanValue: 4.721444e+30
+        stdDev: 9.4281120e+27

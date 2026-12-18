@@ -20,6 +20,7 @@ fitterEngineConfig:
 
     enableStatThrowInToys: false
     enableEventMcThrow: false
+    throwAsimovFitParameters: false
 
     dataSetList: "${GUNDAM_CONFIG_DIR}/Configs_DataSetList/dataSetListConfig_Asimov_dataPOT_dpT_and_dalphaT.yaml"
     plotGeneratorConfig: "${GUNDAM_CONFIG_DIR}/Configs_PlotGenerator/plotConfigs_reco_dpT_and_dalphaT.yaml"

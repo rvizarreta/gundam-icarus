@@ -1,6 +1,6 @@
 - name: "ICARUS_NuMI_1muNp0pi_selection"
   isEnabled: true
-  selectedDataEntry: "FakeDataFromMC" # Irrelevant naming, please ignore
+  selectedDataEntry: "FakeDataFromMC"
   showSelectedEventCount: true
 
   mc:
@@ -9,7 +9,6 @@
       - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
     nominalWeightFormula: "(ppfx_cv_weight)"
   data:
-    # data from the same MC
     - name: "FakeDataFromMC"
       tree: "events/full/selected"
       nominalWeightFormula: "(ppfx_cv_weight) * (true_interaction_mode == 0 ? 0.8 : 1.0)"
@@ -27,7 +26,6 @@
       - "/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
     nominalWeightFormula: "(ppfx_cv_weight)"
   data:
-    # data from the same MC
     - name: "FakeDataFromMC_sideband"
       tree: "events/full/sideband"
       nominalWeightFormula: "(ppfx_cv_weight) * (true_interaction_mode == 0 ? 0.8 : 1.0)"

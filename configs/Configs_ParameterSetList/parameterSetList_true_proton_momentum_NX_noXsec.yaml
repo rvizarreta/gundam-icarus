@@ -1,4 +1,3 @@
-# N-X run 'noXsec' for proton_momentum: copy of parameterSetList_true_proton_momentum.yaml with GENIE set removed.
 - "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/TemplateParameters/parameterSet_true_proton_momentum.yaml"
 - "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/BackgroundFit/parameterSet_backgroundFit_true_w_binbybin.yaml"
 - "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/Flux/parameterSet_Flux.yaml"

@@ -1,6 +1,3 @@
-# Combined (contained + exiting) sample, no containment split. The reco binning is the one optimised
-# for the combined sample in the spineplot TOMLs (common/<obs>.toml and <obs>_sideband.toml use the
-# same combined edges), so the selection and the sideband samples share the same binning file.
 fitSampleList:
   - name: "selection_reco_dphiT"
     isEnabled: true

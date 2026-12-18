@@ -12,8 +12,8 @@ fitSampleList:
       - name: "Constant flux"
         isEnabled: true
 
-        meanValue: 5.191500e+11 # (numu+numubar)/cm², same value as fitSamples_true_dpT.yaml (observable independent)
-        stdDev: 1.436e+10     # 12.59% uncertainty
+        meanValue: 5.191500e+11
+        stdDev: 1.436e+10
 
       - name: "Number of targets"
         meanValue: 4.721444e+30

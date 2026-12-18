@@ -1,7 +1,3 @@
-# Asimov dataset at the data exposure (2.1433e20 POT), for the N-X uncertainty breakdown.
-# Built from dataSetListConfig_RealData.yaml: same MC entries and weights (POT, livetime and rock
-# scalings included), with selectedDataEntry = "Asimov", so GUNDAM uses the MC prediction as data.
-# No real data is read.
 - name: ICARUS_NuMI_1muNp0pi_selection
   isEnabled: true
   selectedDataEntry: Asimov

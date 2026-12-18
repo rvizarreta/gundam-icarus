@@ -1,8 +1,3 @@
-# Config for gundamCalcXsec: QE true-dpT SHAPE fake data study.
-# Identical to config_CalcXSec_FakeData_InteractionMode_QE_dpT.yaml -- the
-# cross-section calc runs against the "True" dataset regardless of which
-# fake data produced the fit result being passed in via -f.
-
 #outputFolder: "${GUNDAM_CONFIG_DIR}/output/"
 minGundamVersion: 1.9.0
 
@@ -12,18 +7,14 @@ xsecCalcConfig:
 
 fitterEngineConfig:
 
-  # minimizer
   minimizerConfig: "${GUNDAM_CONFIG_DIR}/Configs_Minimizer/default_minimizer.yaml"
 
-  # likelihoodInterface
   likelihoodInterfaceConfig:
 
-    # jointProbability
     jointProbabilityConfig:
       type: "PoissonLLH"
       #type: "BarlowLLH"
 
-    # dataSetManager
     propagatorConfig:
       parametersManagerConfig:
         parameterSetList: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSetList/parameterSetList_true_dpT_containedOnly.yaml"

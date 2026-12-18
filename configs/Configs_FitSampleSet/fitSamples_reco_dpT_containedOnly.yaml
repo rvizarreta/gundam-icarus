@@ -1,6 +1,3 @@
-# Contained-muon-only cross section (dpT): contained selection + contained sideband (2 samples).
-# Phase space: contained muon with reco p_mu < 0.8 GeV/c (the cut is applied explicitly here so it does not
-# depend on how the tree was filled).
 fitSampleList:
   - name: "selection_reco_dpT_contained"
     isEnabled: true

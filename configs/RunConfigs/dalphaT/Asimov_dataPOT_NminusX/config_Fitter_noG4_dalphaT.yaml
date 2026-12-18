@@ -1,28 +1,16 @@
-# Data-POT Asimov N-X: copy of RunConfigs/dalphaT/Asimov_NminusX/config_Fitter_noG4_dalphaT.yaml with the likelihood set to BarlowLLH_BANFF_OA2021 and the Asimov dataset scaled to the data POT (dataSetListConfig_Asimov_dataPOT.yaml).
-# N-X fitter config (noG4), dalphaT. Copy of Asimov_Containment/config_Fitter_FakeData_dalphaT.yaml; only parameterSetList changed.
-# Config for gundamFitter: dalphaT contained/exiting simultaneous fit, Asimov closure.
-# Mirrors RunConfigs/dpT/Asimov_Containment/config_Fitter_FakeData_dpT.yaml.
-# Changes vs. that file: parameterSetList, fitSampleSet and plotGenerator point to
-# the dalphaT versions (4-sample containment-split fitSampleSet).
-# enableStatThrowInToys stays false here -- this is the single un-thrown
-# closure check, not the toy ensemble.
 #outputFolder: "${GUNDAM_CONFIG_DIR}/output/"
 minGundamVersion: 1.9.0
 
 fitterEngineConfig:
 
-  # minimizer
   minimizerConfig: "${GUNDAM_CONFIG_DIR}/Configs_Minimizer/default_minimizer.yaml"
 
-  # likelihoodInterface
   likelihoodInterfaceConfig:
 
-    # jointProbability
     jointProbabilityConfig:
       type: "BarlowLLH_BANFF_OA2021"
       #type: "BarlowLLH"
 
-    # dataSetManager
     propagatorConfig:
       parametersManagerConfig:
         parameterSetList: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSetList/parameterSetList_true_dalphaT_deg_containedOnly_NX_noG4.yaml"
@@ -37,20 +25,10 @@ fitterEngineConfig:
     dataSetList: "${GUNDAM_CONFIG_DIR}/Configs_DataSetList/dataSetListConfig_Asimov_dataPOT.yaml"
     plotGeneratorConfig: "${GUNDAM_CONFIG_DIR}/Configs_PlotGenerator/plotConfigs_reco_dalphaT.yaml"
 
-  # listing local configs
-
-  ## "_enablePca_" is set by {"enablePca"}, {"runPcaCheck"}, {"fixGhostFitParameters"}
-  ## - default: false
   enablePca: true
 
-  ## "_pcaDeltaChi2Threshold_" is set by {"ghostParameterDeltaChi2Threshold"}, {"pcaDeltaChi2Threshold"}
-  ## - default: 1E-6
   pcaDeltaChi2Threshold: 1E-4
 
-  ## "_enablePreFitScan_" is set by "enablePreFitScan"
-  ## - default: false
   enablePreFitScan: false
 
-  ## "_enablePostFitScan_" is set by "enablePostFitScan"
-  ## - default: false
   enablePostFitScan: false

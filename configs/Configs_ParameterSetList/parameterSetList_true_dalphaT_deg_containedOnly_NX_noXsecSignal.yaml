@@ -1,4 +1,3 @@
-# N-X run 'noXsecSignal' for dalphaT: copy of parameterSetList_true_dalphaT_deg_containedOnly.yaml with GENIE replaced by parameterSet_GENIE_Bkgd.yaml (signal dials removed).
 - "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/TemplateParameters/parameterSet_true_dalphaT_containedOnly.yaml"
 - "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/BackgroundFit/parameterSet_backgroundFit_true_w_binbybin.yaml"
 - "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/GENIE/parameterSet_GENIE_Bkgd.yaml"

@@ -1,6 +1,3 @@
-# N-X (noFlux, noSyst): copy of fitSamples_true_dalphaT_deg_containedOnly.yaml with the flux-integral stdDev set to 0.
-# Contained-muon-only cross section (dalphaT): signal definition restricted to true p_mu < 0.8 GeV/c,
-# truth binning = binning_true_*_contained.txt.
 fitSampleList:
   - name: "True_dalphaT_XS"
     isEnabled: true
@@ -15,8 +12,8 @@ fitSampleList:
       - name: "Constant flux"
         isEnabled: true
 
-        meanValue: 5.191500e+11 # (numu+numubar)/cm², same value as fitSamples_true_dpT.yaml (observable independent)
-        stdDev: 0 # N-X: flux-integral uncertainty switched off (Howard, Kiyoung)
+        meanValue: 5.191500e+11
+        stdDev: 0
 
       - name: "Number of targets"
         meanValue: 4.721444e+30

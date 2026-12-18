@@ -1,2 +1,1 @@
-# N-X run 'noSyst' for proton_momentum: copy of parameterSetList_true_proton_momentum.yaml with template parameters only.
 - "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/TemplateParameters/parameterSet_true_proton_momentum.yaml"

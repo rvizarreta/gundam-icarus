@@ -1,6 +1,3 @@
-# Combined (contained + exiting) cross section, simultaneous 4-sample fit.
-# NOTE: no dedicated sideband binning exists for dphiT; sideband samples reuse the signal-region reco bins
-# (same containment class). Swap the two sideband 'binning' lines if sideband files are produced.
 fitSampleList:
   - name: "selection_reco_dphiT_contained"
     isEnabled: true

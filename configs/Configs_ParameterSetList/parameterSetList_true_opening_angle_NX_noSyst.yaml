@@ -1,2 +1,1 @@
-# N-X run 'noSyst' for opening_angle: copy of parameterSetList_true_opening_angle.yaml with template parameters only.
 - "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/TemplateParameters/parameterSet_true_opening_angle.yaml"

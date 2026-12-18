@@ -8,7 +8,6 @@ useOnlyOneParameterPerEvent: true
 
 dialSetDefinitions:
   - name: Template Parameter true_dphiT_deg  dialSetDefinitions
-    # 'applyOnDataSets' can take a list or a wildcard
     applyOnDataSets: ["*"]
     parametersBinningPath: "${GUNDAM_CONFIG_DIR}/binnings/binning_true_dphiT.txt"
     applyCondition: "([category]==0) || ([category]==1) || ([category]==2)"

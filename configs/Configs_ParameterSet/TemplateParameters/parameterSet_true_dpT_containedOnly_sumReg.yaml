@@ -1,11 +1,8 @@
 name: Template Parameter true_dpT_lp_genie contained
 
-# Sum regularisation of the template parameters (J. Kim): penalty lam*(sum c_i - N)^2
-# Matrix built by make_sumreg_covmat.py (log10 lam = -1.022, eps = 1e-3)
 covarianceMatrixFilePath: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/TemplateParameters/SumRegCovMat_true_dpT_contained.root"
 covarianceMatrixTMatrixD: SumRegCovMat
 parameterPriorTVectorD: PriorVals
-# Template parameters are not thrown in toys (sigma ~ 30 per parameter would leave the physical range)
 enableThrowToyParameters: false
 isEnabled: true
 
@@ -21,6 +18,6 @@ dialSetDefinitions:
     applyCondition: "(([category]==0) || ([category]==1) || ([category]==2)) && ([true_leading_primary_muon_momentum]<0.8)"
     printDialsSummary: true
 
-# parameterLimits:
-#   minValue: 0.
-#   maxValue: 3.0
+parameterLimits:
+  minValue: 0.
+  maxValue: 3.0

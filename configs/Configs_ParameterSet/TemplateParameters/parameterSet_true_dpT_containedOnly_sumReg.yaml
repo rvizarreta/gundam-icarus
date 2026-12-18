@@ -5,6 +5,8 @@ name: Template Parameter true_dpT_lp_genie contained
 covarianceMatrixFilePath: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/TemplateParameters/SumRegCovMat_true_dpT_contained.root"
 covarianceMatrixTMatrixD: SumRegCovMat
 parameterPriorTVectorD: PriorVals
+# Template parameters are not thrown in toys (sigma ~ 30 per parameter would leave the physical range)
+enableThrowToyParameters: false
 isEnabled: true
 
 printDialSetsSummary: true

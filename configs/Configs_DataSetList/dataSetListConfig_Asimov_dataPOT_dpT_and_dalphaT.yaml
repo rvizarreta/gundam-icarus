@@ -1,9 +1,3 @@
-# Joint (correlated 1D) dpT + dalphaT fit: data-POT Asimov (2.1433e20 POT).
-# The first 8 datasets are dataSetListConfig_Asimov_dataPOT.yaml unchanged; they feed the dpT samples.
-# The last 8 are identical copies ("__dalphaT" suffix) that feed the dalphaT samples, so every event
-# enters both observables. StatCovariance matches the copies to the originals through the name before
-# "__" (ICARUS patch statcov_source_matching.patch); do not use "__" anywhere else in a dataset name.
-# GENIE/flux/detector dials list these copy names in their applyOnDataSets.
 - name: ICARUS_NuMI_1muNp0pi_selection
   isEnabled: true
   selectedDataEntry: Asimov
@@ -79,7 +73,6 @@
     selectionCutFormula: (reco_longest_track_start_dir_y/sqrt(reco_longest_track_start_dir_x*reco_longest_track_start_dir_x+reco_longest_track_start_dir_y*reco_longest_track_start_dir_y+reco_longest_track_start_dir_z*reco_longest_track_start_dir_z))>0.06
     nominalWeightFormula: (2.1433e+20/1.7066936623234548e+19)
 
-# ---- copies for the dalphaT samples ----
 - name: ICARUS_NuMI_1muNp0pi_selection__dalphaT
   isEnabled: true
   selectedDataEntry: Asimov

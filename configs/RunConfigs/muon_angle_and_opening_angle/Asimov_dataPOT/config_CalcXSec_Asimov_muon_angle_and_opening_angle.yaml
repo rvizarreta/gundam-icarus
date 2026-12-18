@@ -1,9 +1,3 @@
-# Joint cos(theta_mu) + cos(theta_mu,p) cross-section extraction, data-POT Asimov.
-# Built from RunConfigs/muon_angle/Asimov_dataPOT_NminusX/config_CalcXSec_all_muon_angle.yaml with the two true samples.
-# Each toy throws the joint post-fit covariance (both template sets + shared nuisances), so the output
-# covariance spans all cos(theta_mu) and cos(theta_mu,p) bins.
-# The likelihood type is not used to extract the cross section; PoissonLLH avoids building a StatCovariance on the true samples.
-
 #outputFolder: "${GUNDAM_CONFIG_DIR}/output/"
 minGundamVersion: 1.9.0
 
@@ -13,17 +7,13 @@ xsecCalcConfig:
 
 fitterEngineConfig:
 
-  # minimizer
   minimizerConfig: "${GUNDAM_CONFIG_DIR}/Configs_Minimizer/default_minimizer.yaml"
 
-  # likelihoodInterface
   likelihoodInterfaceConfig:
 
-    # jointProbability
     jointProbabilityConfig:
       type: "PoissonLLH"
 
-    # dataSetManager
     propagatorConfig:
       parametersManagerConfig:
         parameterSetList: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSetList/parameterSetList_true_muon_angle_and_opening_angle.yaml"

@@ -1,25 +1,19 @@
-# plotConfigs_reco_muon_angle.yaml + the opening-angle histogram of plotConfigs_reco_opening_angle.yaml
 varDictionnaries:
   - name: "category"
     dictionary:
-      # Signal (0: QE, 1: MEC, 2: pion absorption)
       - { value: 0, title: "Signal", color: 418 }
       - { value: 1, title: "Signal", color: 418 }
       - { value: 2, title: "Signal", color: 418 }
 
-      # OOFV (type 3)
       - { value: 3, title: "OOFV", color: 797 }
 
-      # Other CC (4: numuCC Np1pi, 5: uncontained fiducial, 6: uncontained, 7: nu CC)
       - { value: 4, title: "Other CC", color: 807 }
       - { value: 5, title: "Other CC", color: 807 }
       - { value: 6, title: "Other CC", color: 807 }
       - { value: 7, title: "Other CC", color: 807 }
 
-      # ν NC (type 8)
       - { value: 8, title: "$\nu$ NC", color: 632 }
 
-      # Others (medulla: 9 = unmatched MC, 11 = off-beam + rock)
       - { value: 9, title: "Others", color: 880 }
       - { value: 10, title: "Others", color: 880 }
       - { value: 11, title: "Others", color: 880 }

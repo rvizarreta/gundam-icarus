@@ -1,5 +1,3 @@
-# Joint dpT + dalphaT cross-section extraction: dataSetListConfig_True.yaml plus an identical copy
-# ("__dalphaT") for the dalphaT true sample, as in Howard's True_Dataset0 / True_Dataset1.
 - name: "ICARUS_NuMI_1muNp0pi_signal"
 
   mc:

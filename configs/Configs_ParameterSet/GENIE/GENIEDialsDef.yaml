@@ -46,7 +46,6 @@
 #      dialLeafName: "ZExpPCAWeighter_SBNNuSyst_ZExpPCA_multisigma_b1"
 #      applyOnDataSets: ["ICARUS_NuMI_1muNp0pi_selection", "ICARUS_NuMI_1muNp0pi_sideband", "ICARUS_NuMI_1muNp0pi_signal", "ICARUS_NuMI_1muNp0pi_selection__dalphaT", "ICARUS_NuMI_1muNp0pi_sideband__dalphaT", "ICARUS_NuMI_1muNp0pi_signal__dalphaT", "ICARUS_NuMI_1muNp0pi_selection__opening_angle", "ICARUS_NuMI_1muNp0pi_sideband__opening_angle", "ICARUS_NuMI_1muNp0pi_signal__opening_angle"]
 #      applyCondition: "[is_nu]==1"
-#
 #- parameterName: "ZExpPCAWeighter_SBNNuSyst_ZExpPCA_multisigma_b2"
 #  isEnabled: true
 #  dialSetDefinitions:
@@ -55,7 +54,6 @@
 #      dialLeafName: "ZExpPCAWeighter_SBNNuSyst_ZExpPCA_multisigma_b2"
 #      applyOnDataSets: ["ICARUS_NuMI_1muNp0pi_selection", "ICARUS_NuMI_1muNp0pi_sideband", "ICARUS_NuMI_1muNp0pi_signal", "ICARUS_NuMI_1muNp0pi_selection__dalphaT", "ICARUS_NuMI_1muNp0pi_sideband__dalphaT", "ICARUS_NuMI_1muNp0pi_signal__dalphaT", "ICARUS_NuMI_1muNp0pi_selection__opening_angle", "ICARUS_NuMI_1muNp0pi_sideband__opening_angle", "ICARUS_NuMI_1muNp0pi_signal__opening_angle"]
 #      applyCondition: "[is_nu]==1"
-#
 #- parameterName: "ZExpPCAWeighter_SBNNuSyst_ZExpPCA_multisigma_b3"
 #  isEnabled: true
 #  dialSetDefinitions:
@@ -64,7 +62,6 @@
 #      dialLeafName: "ZExpPCAWeighter_SBNNuSyst_ZExpPCA_multisigma_b3"
 #      applyOnDataSets: ["ICARUS_NuMI_1muNp0pi_selection", "ICARUS_NuMI_1muNp0pi_sideband", "ICARUS_NuMI_1muNp0pi_signal", "ICARUS_NuMI_1muNp0pi_selection__dalphaT", "ICARUS_NuMI_1muNp0pi_sideband__dalphaT", "ICARUS_NuMI_1muNp0pi_signal__dalphaT", "ICARUS_NuMI_1muNp0pi_selection__opening_angle", "ICARUS_NuMI_1muNp0pi_sideband__opening_angle", "ICARUS_NuMI_1muNp0pi_signal__opening_angle"]
 #      applyCondition: "[is_nu]==1"
-#
 #- parameterName: "ZExpPCAWeighter_SBNNuSyst_ZExpPCA_multisigma_b4"
 #  isEnabled: true
 #  dialSetDefinitions:
@@ -73,7 +70,6 @@
 #      dialLeafName: "ZExpPCAWeighter_SBNNuSyst_ZExpPCA_multisigma_b4"
 #      applyOnDataSets: ["ICARUS_NuMI_1muNp0pi_selection", "ICARUS_NuMI_1muNp0pi_sideband", "ICARUS_NuMI_1muNp0pi_signal", "ICARUS_NuMI_1muNp0pi_selection__dalphaT", "ICARUS_NuMI_1muNp0pi_sideband__dalphaT", "ICARUS_NuMI_1muNp0pi_signal__dalphaT", "ICARUS_NuMI_1muNp0pi_selection__opening_angle", "ICARUS_NuMI_1muNp0pi_sideband__opening_angle", "ICARUS_NuMI_1muNp0pi_signal__opening_angle"]
 #      applyCondition: "[is_nu]==1"
-#
 #- parameterName: "Synthetic_multisigma_NormCCRES"
 #  isEnabled: true
 #  dialSetDefinitions:
@@ -599,4 +595,3 @@
       mirrorLowEdge: -1
       mirrorHighEdge: 1
       applyCondition: "[is_nu]==1"
-

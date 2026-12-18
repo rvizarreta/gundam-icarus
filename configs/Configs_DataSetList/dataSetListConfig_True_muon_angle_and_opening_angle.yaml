@@ -1,5 +1,3 @@
-# Joint cos(theta_mu) + cos(theta_mu,p) cross-section extraction: dataSetListConfig_True.yaml plus an identical copy
-# ("__opening_angle") for the opening-angle true sample, as in Howard's True_Dataset0 / True_Dataset1.
 - name: "ICARUS_NuMI_1muNp0pi_signal"
 
   mc:

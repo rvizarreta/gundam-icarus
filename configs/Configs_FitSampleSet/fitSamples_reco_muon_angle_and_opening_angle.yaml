@@ -1,6 +1,3 @@
-# Joint (correlated 1D) cos(theta_mu) + cos(theta_mu,p) fit, combined (contained + exiting) sample.
-# Samples of fitSamples_reco_muon_angle.yaml + fitSamples_reco_opening_angle.yaml; the opening-angle samples read the
-# "__opening_angle" dataset copies.
 fitSampleList:
   - name: "selection_reco_muon_angle"
     isEnabled: true

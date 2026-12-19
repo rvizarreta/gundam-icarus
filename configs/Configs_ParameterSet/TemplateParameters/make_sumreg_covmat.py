@@ -11,7 +11,7 @@ Usage: python3 make_sumreg_covmat.py <binning.txt> <out.root> [log10_lambda] [ep
 import sys, math, ROOT
 
 binning, out = sys.argv[1], sys.argv[2]
-log10lam = float(sys.argv[3]) if len(sys.argv) > 3 else -1.022
+log10lam = float(sys.argv[3]) if len(sys.argv) > 3 else -0.272
 eps      = float(sys.argv[4]) if len(sys.argv) > 4 else 1e-3
 lam = 10**log10lam
 

@@ -30,43 +30,67 @@
     nominalWeightFormula: '(((ppfx_cv_weight) * (2.1433e+20/7.095833928884415e+20))) * (((category==0)||(category==1)||(category==2))&&(true_leading_primary_muon_momentum<0.8) ? 1.2 : 1.0)'
 - name: ICARUS_NuMI_1muNp0pi_cosmics
   isEnabled: true
-  selectedDataEntry: Asimov
+  selectedDataEntry: FakeDataSignalX1p2
   showSelectedEventCount: true
   mc:
     tree: events/offbeam/selected
     filePathList:
     - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
     nominalWeightFormula: (5343036.0/5078498.0)
+  data:
+  - name: FakeDataSignalX1p2
+    tree: events/offbeam/selected
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (5343036.0/5078498.0)
 - name: ICARUS_NuMI_1muNp0pi_cosmics_sideband
   isEnabled: true
-  selectedDataEntry: Asimov
+  selectedDataEntry: FakeDataSignalX1p2
   showSelectedEventCount: true
   mc:
     tree: events/offbeam/sideband
     filePathList:
     - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
     nominalWeightFormula: (5343036.0/5078498.0)
+  data:
+  - name: FakeDataSignalX1p2
+    tree: events/offbeam/sideband
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (5343036.0/5078498.0)
 - name: ICARUS_NuMI_1muNp0pi_nonmatched
   isEnabled: true
-  selectedDataEntry: Asimov
+  selectedDataEntry: FakeDataSignalX1p2
   showSelectedEventCount: true
   mc:
     tree: events/full/selected_nonmatched
     filePathList:
     - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
     nominalWeightFormula: (2.1433e+20/7.095833928884415e+20)
+  data:
+  - name: FakeDataSignalX1p2
+    tree: events/full/selected_nonmatched
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (2.1433e+20/7.095833928884415e+20)
 - name: ICARUS_NuMI_1muNp0pi_nonmatched_sideband
   isEnabled: true
-  selectedDataEntry: Asimov
+  selectedDataEntry: FakeDataSignalX1p2
   showSelectedEventCount: true
   mc:
     tree: events/full/sideband_nonmatched
     filePathList:
     - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
     nominalWeightFormula: (2.1433e+20/7.095833928884415e+20)
+  data:
+  - name: FakeDataSignalX1p2
+    tree: events/full/sideband_nonmatched
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (2.1433e+20/7.095833928884415e+20)
 - name: ICARUS_NuMI_1muNp0pi_rock
   isEnabled: true
-  selectedDataEntry: Asimov
+  selectedDataEntry: FakeDataSignalX1p2
   showSelectedEventCount: true
   mc:
     tree: events/rock/selected
@@ -74,15 +98,27 @@
     - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
     selectionCutFormula: (reco_longest_track_start_dir_y/sqrt(reco_longest_track_start_dir_x*reco_longest_track_start_dir_x+reco_longest_track_start_dir_y*reco_longest_track_start_dir_y+reco_longest_track_start_dir_z*reco_longest_track_start_dir_z))>0.06
     nominalWeightFormula: (2.1433e+20/1.7066936623234548e+19)
+  data:
+  - name: FakeDataSignalX1p2
+    tree: events/rock/selected
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (2.1433e+20/1.7066936623234548e+19)
 - name: ICARUS_NuMI_1muNp0pi_rock_sideband
   isEnabled: true
-  selectedDataEntry: Asimov
+  selectedDataEntry: FakeDataSignalX1p2
   showSelectedEventCount: true
   mc:
     tree: events/rock/sideband
     filePathList:
     - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
     selectionCutFormula: (reco_longest_track_start_dir_y/sqrt(reco_longest_track_start_dir_x*reco_longest_track_start_dir_x+reco_longest_track_start_dir_y*reco_longest_track_start_dir_y+reco_longest_track_start_dir_z*reco_longest_track_start_dir_z))>0.06
+    nominalWeightFormula: (2.1433e+20/1.7066936623234548e+19)
+  data:
+  - name: FakeDataSignalX1p2
+    tree: events/rock/sideband
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
     nominalWeightFormula: (2.1433e+20/1.7066936623234548e+19)
 - name: ICARUS_NuMI_1muNp0pi_selection__dalphaT
   isEnabled: true
@@ -116,43 +152,67 @@
     nominalWeightFormula: '(((ppfx_cv_weight) * (2.1433e+20/7.095833928884415e+20))) * (((category==0)||(category==1)||(category==2))&&(true_leading_primary_muon_momentum<0.8) ? 1.2 : 1.0)'
 - name: ICARUS_NuMI_1muNp0pi_cosmics__dalphaT
   isEnabled: true
-  selectedDataEntry: Asimov
+  selectedDataEntry: FakeDataSignalX1p2
   showSelectedEventCount: true
   mc:
     tree: events/offbeam/selected
     filePathList:
     - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
     nominalWeightFormula: (5343036.0/5078498.0)
+  data:
+  - name: FakeDataSignalX1p2
+    tree: events/offbeam/selected
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (5343036.0/5078498.0)
 - name: ICARUS_NuMI_1muNp0pi_cosmics_sideband__dalphaT
   isEnabled: true
-  selectedDataEntry: Asimov
+  selectedDataEntry: FakeDataSignalX1p2
   showSelectedEventCount: true
   mc:
     tree: events/offbeam/sideband
     filePathList:
     - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
     nominalWeightFormula: (5343036.0/5078498.0)
+  data:
+  - name: FakeDataSignalX1p2
+    tree: events/offbeam/sideband
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (5343036.0/5078498.0)
 - name: ICARUS_NuMI_1muNp0pi_nonmatched__dalphaT
   isEnabled: true
-  selectedDataEntry: Asimov
+  selectedDataEntry: FakeDataSignalX1p2
   showSelectedEventCount: true
   mc:
     tree: events/full/selected_nonmatched
     filePathList:
     - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
     nominalWeightFormula: (2.1433e+20/7.095833928884415e+20)
+  data:
+  - name: FakeDataSignalX1p2
+    tree: events/full/selected_nonmatched
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (2.1433e+20/7.095833928884415e+20)
 - name: ICARUS_NuMI_1muNp0pi_nonmatched_sideband__dalphaT
   isEnabled: true
-  selectedDataEntry: Asimov
+  selectedDataEntry: FakeDataSignalX1p2
   showSelectedEventCount: true
   mc:
     tree: events/full/sideband_nonmatched
     filePathList:
     - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
     nominalWeightFormula: (2.1433e+20/7.095833928884415e+20)
+  data:
+  - name: FakeDataSignalX1p2
+    tree: events/full/sideband_nonmatched
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (2.1433e+20/7.095833928884415e+20)
 - name: ICARUS_NuMI_1muNp0pi_rock__dalphaT
   isEnabled: true
-  selectedDataEntry: Asimov
+  selectedDataEntry: FakeDataSignalX1p2
   showSelectedEventCount: true
   mc:
     tree: events/rock/selected
@@ -160,13 +220,25 @@
     - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
     selectionCutFormula: (reco_longest_track_start_dir_y/sqrt(reco_longest_track_start_dir_x*reco_longest_track_start_dir_x+reco_longest_track_start_dir_y*reco_longest_track_start_dir_y+reco_longest_track_start_dir_z*reco_longest_track_start_dir_z))>0.06
     nominalWeightFormula: (2.1433e+20/1.7066936623234548e+19)
+  data:
+  - name: FakeDataSignalX1p2
+    tree: events/rock/selected
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
+    nominalWeightFormula: (2.1433e+20/1.7066936623234548e+19)
 - name: ICARUS_NuMI_1muNp0pi_rock_sideband__dalphaT
   isEnabled: true
-  selectedDataEntry: Asimov
+  selectedDataEntry: FakeDataSignalX1p2
   showSelectedEventCount: true
   mc:
     tree: events/rock/sideband
     filePathList:
     - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
     selectionCutFormula: (reco_longest_track_start_dir_y/sqrt(reco_longest_track_start_dir_x*reco_longest_track_start_dir_x+reco_longest_track_start_dir_y*reco_longest_track_start_dir_y+reco_longest_track_start_dir_z*reco_longest_track_start_dir_z))>0.06
+    nominalWeightFormula: (2.1433e+20/1.7066936623234548e+19)
+  data:
+  - name: FakeDataSignalX1p2
+    tree: events/rock/sideband
+    filePathList:
+    - /exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root
     nominalWeightFormula: (2.1433e+20/1.7066936623234548e+19)

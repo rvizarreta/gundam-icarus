@@ -7,6 +7,7 @@ NThreads = 4
 SCAN = 'grid0p1'                            # output subfolder name for this scan
 NTOYS = 0                                   # > 0: also run gundamCalcXsec with this many toys
 LAMBDAS_BY_PAIR = {}                        # optional {pair: [log10 lambda, ...]}; overrides START/STOP/STEP
+RUNCONFIG = 'RealData'                      # RunConfigs/<pair>/<RUNCONFIG>/config_{Fitter,CalcXSec}_<RUNCONFIG>_<pair>.yaml
 
 PNFS = '/pnfs/icarus/scratch/users/rvizarr/lcurve'
 gundam_Tar = f'{PNFS}/tars/local_gundam.tar'
@@ -47,7 +48,8 @@ for P in PAIRS:
 --pair {P} \\
 --tags {",".join(tags)} \\
 --threads {NThreads} \\
---calcxsec {NTOYS}
+--calcxsec {NTOYS} \\
+--runconfig {RUNCONFIG}
 '''
     print(cmd)
     if DoSUBMIT:

@@ -1,0 +1,33 @@
+#outputFolder: "${GUNDAM_CONFIG_DIR}/output/"
+minGundamVersion: 1.9.0
+
+fitterEngineConfig:
+
+  minimizerConfig: "${GUNDAM_CONFIG_DIR}/Configs_Minimizer/default_minimizer.yaml"
+
+  likelihoodInterfaceConfig:
+
+    jointProbabilityConfig:
+      type: "StatCovariance"
+
+    propagatorConfig:
+      parametersManagerConfig:
+        parameterSetList: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSetList/parameterSetList_true_muon_angle_and_opening_angle_sumReg.yaml"
+      fitSampleSetConfig: "${GUNDAM_CONFIG_DIR}/Configs_FitSampleSet/fitSamples_reco_muon_angle_and_opening_angle.yaml"
+
+      showEventBreakdown: true
+      debugPrintLoadedEvents: true
+
+    enableStatThrowInToys: false
+    enableEventMcThrow: false
+    throwAsimovFitParameters: false
+
+    dataSetList: "${GUNDAM_CONFIG_DIR}/Configs_DataSetList/dataSetListConfig_FakeData_SignalX1p0_muon_angle_and_opening_angle.yaml"
+    plotGeneratorConfig: "${GUNDAM_CONFIG_DIR}/Configs_PlotGenerator/plotConfigs_reco_muon_angle_and_opening_angle.yaml"
+
+  enablePca: true
+
+  pcaDeltaChi2Threshold: 1E-4
+
+  enablePreFitScan: false
+  enablePostFitScan: false

@@ -10,6 +10,7 @@ Pair=""
 Tags=""
 NThreads=4
 NToys=0
+RC=RealData
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -21,6 +22,7 @@ while [ $# -gt 0 ]; do
     --tags )       Tags=$2; shift ;;
     --threads )    NThreads=$2; shift ;;
     --calcxsec )   NToys=$2; shift ;;
+    --runconfig )  RC=$2; shift ;;
     * ) echo "Unknown option $1"; exit 1 ;;
   esac
   shift
@@ -68,22 +70,22 @@ INPUT_LOCAL=$gridWD/inputs/$(basename $inputFile)
 mkdir -p $gridWD/inputs
 ifdh cp $inputFile $INPUT_LOCAL
 EXP_PATH="/exp/icarus/data/users/rvizarr/medulla/icarus_numi_numu_mc_onbeam_offbeam_syst_gundam.root"
-for DSL in $GUNDAM_CONFIG_DIR/Configs_DataSetList/dataSetListConfig_RealData_${Pair}.yaml $GUNDAM_CONFIG_DIR/Configs_DataSetList/dataSetListConfig_True_${Pair}.yaml; do
-  [ -f $DSL ] || continue
+for DSL in $GUNDAM_CONFIG_DIR/Configs_DataSetList/*.yaml; do
   sed -i "s|${EXP_PATH}|${INPUT_LOCAL}|g" $DSL
   echo "@@ Dataset list $DSL:"; grep -n "\.root" $DSL
 done
 
-Out=real_${Pair}_sumReg_${TAG}.root
-gundamFitter -c $GUNDAM_CONFIG_DIR/RunConfigs/$Pair/RealData/config_Fitter_RealData_${Pair}.yaml \
-    -t $NThreads -o $gridWD/$Out 2>&1 | tee log_${Pair}_${TAG}.txt
+Pfx=$RC; [ "$RC" = RealData ] && Pfx=real
+Out=${Pfx}_${Pair}_sumReg_${TAG}.root
+gundamFitter -c $GUNDAM_CONFIG_DIR/RunConfigs/$Pair/$RC/config_Fitter_${RC}_${Pair}.yaml \
+    -t $NThreads -o $gridWD/$Out 2>&1 | tee log_${Pfx}_${Pair}_${TAG}.txt
 
-Files="$Out log_${Pair}_${TAG}.txt"
+Files="$Out log_${Pfx}_${Pair}_${TAG}.txt"
 if [ "$NToys" -gt 0 ]; then
-  XOut=real_XSec_${Pair}_sumReg_${TAG}.root
-  gundamCalcXsec -c $GUNDAM_CONFIG_DIR/RunConfigs/$Pair/RealData/config_CalcXSec_RealData_${Pair}.yaml \
-      -f $gridWD/$Out -t $NThreads -n $NToys --use-bf-as-xsec -o $gridWD/$XOut 2>&1 | tee log_XSec_${Pair}_${TAG}.txt
-  Files="$Files $XOut log_XSec_${Pair}_${TAG}.txt"
+  XOut=${Pfx}_XSec_${Pair}_sumReg_${TAG}.root
+  gundamCalcXsec -c $GUNDAM_CONFIG_DIR/RunConfigs/$Pair/$RC/config_CalcXSec_${RC}_${Pair}.yaml \
+      -f $gridWD/$Out -t $NThreads -n $NToys --use-bf-as-xsec -o $gridWD/$XOut 2>&1 | tee log_XSec_${Pfx}_${Pair}_${TAG}.txt
+  Files="$Files $XOut log_XSec_${Pfx}_${Pair}_${TAG}.txt"
 fi
 
 ifdh mkdir_p $OutputDest

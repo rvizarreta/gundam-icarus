@@ -4,13 +4,15 @@
 # plus the lambda matrices under Configs_ParameterSet/TemplateParameters/lcurve/. Then: tar cf <tar> -T <list.txt>
 import re, os, sys
 PAIRS = ['dpT_and_dalphaT', 'muon_angle_and_opening_angle']
-RCS = ['RealData', 'FakeData_SignalX1p0', 'FakeData_SignalX1p2']
+RCS = ['RealData', 'RealData_lnN', 'FakeData_SignalX1p0', 'FakeData_SignalX1p2']
 todo = [f'RunConfigs/{p}/{rc}/config_{k}_{rc}_{p}.yaml' for p in PAIRS for rc in RCS for k in ('Fitter', 'CalcXSec')]
 seen, missing = set(), set()
 while todo:
     f = todo.pop()
     if f in seen: continue
-    if not os.path.isfile(f): missing.add(f); continue
+    if not os.path.isfile(f):
+        if not os.path.basename(f).startswith('SumRegCovMat_true_'): missing.add(f)   # the job copies these from lcurve/<TAG>
+        continue
     seen.add(f)
     if f.endswith('.yaml'):
         for line in open(f):

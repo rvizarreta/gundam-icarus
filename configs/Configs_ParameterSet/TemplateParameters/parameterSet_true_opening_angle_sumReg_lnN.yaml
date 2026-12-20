@@ -1,0 +1,19 @@
+name: Template Parameter true_opening_angle_cos
+covarianceMatrixFilePath: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/TemplateParameters/SumRegCovMat_true_opening_angle_lnN.root"
+covarianceMatrixTMatrixD: SumRegCovMat
+parameterPriorTVectorD: PriorVals
+enableThrowToyParameters: false
+isEnabled: true
+
+printDialSetsSummary: true
+
+nominalStepSize: 0.1
+useOnlyOneParameterPerEvent: true
+
+dialSetDefinitions:
+  - name: Template Parameter true_opening_angle_cos  dialSetDefinitions
+    dialType: "lnN"
+    applyOnDataSets: ["*"]
+    parametersBinningPath: "${GUNDAM_CONFIG_DIR}/binnings/binning_true_opening_angle.txt"
+    applyCondition: "([category]==0) || ([category]==1) || ([category]==2)"
+    printDialsSummary: true

@@ -1,0 +1,20 @@
+name: Template Parameter true_dalphaT_deg contained
+
+covarianceMatrixFilePath: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/TemplateParameters/SumRegCovMat_true_dalphaT_contained_lnN.root"
+covarianceMatrixTMatrixD: SumRegCovMat
+parameterPriorTVectorD: PriorVals
+enableThrowToyParameters: false
+isEnabled: true
+
+printDialSetsSummary: true
+
+nominalStepSize: 0.1
+useOnlyOneParameterPerEvent: true
+
+dialSetDefinitions:
+  - name: Template Parameter true_dalphaT_deg contained  dialSetDefinitions
+    dialType: "lnN"
+    applyOnDataSets: ["*"]
+    parametersBinningPath: "${GUNDAM_CONFIG_DIR}/binnings/binning_true_dalphaT_deg_contained.txt"
+    applyCondition: "(([category]==0) || ([category]==1) || ([category]==2)) && ([true_leading_primary_muon_momentum]<0.8)"
+    printDialsSummary: true

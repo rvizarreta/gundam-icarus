@@ -1,0 +1,21 @@
+#!/usr/bin/env python3
+# Usage (from configs/): python3 ../lcurve_grid/make_config_tar.py <list.txt>
+# Lists every file the joint fitter and calcXsec configs read (following ${GUNDAM_CONFIG_DIR} paths),
+# plus the lambda matrices under Configs_ParameterSet/TemplateParameters/lcurve/. Then: tar cf <tar> -T <list.txt>
+import re, os, sys
+PAIRS = ['dpT_and_dalphaT', 'muon_angle_and_opening_angle']
+todo = [f'RunConfigs/{p}/RealData/config_{k}_RealData_{p}.yaml' for p in PAIRS for k in ('Fitter', 'CalcXSec')]
+seen, missing = set(), set()
+while todo:
+    f = todo.pop()
+    if f in seen: continue
+    if not os.path.isfile(f): missing.add(f); continue
+    seen.add(f)
+    if f.endswith('.yaml'):
+        for line in open(f):
+            if line.lstrip().startswith('#'): continue
+            for r in re.findall(r'\$\{GUNDAM_CONFIG_DIR\}/([^"\' ,\]\n]+)', line): todo.append(r.strip())
+for d, _, fs in os.walk('Configs_ParameterSet/TemplateParameters/lcurve'):
+    seen.update(os.path.join(d, x) for x in fs)
+open(sys.argv[1], 'w').write('\n'.join(sorted(seen)) + '\n')
+print(len(seen), 'files; MISSING:', sorted(missing) if missing else 'none')

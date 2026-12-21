@@ -1,0 +1,17 @@
+diff --git a/src/Applications/src/gundamCalcXsec.cxx b/src/Applications/src/gundamCalcXsec.cxx
+index 2ff6cac5..d8b6fab0 100644
+--- a/src/Applications/src/gundamCalcXsec.cxx
++++ b/src/Applications/src/gundamCalcXsec.cxx
+@@ -564,9 +564,10 @@ int main(int argc, char** argv){
+   enableEventMcThrow    = GenericToolbox::Json::fetchValue( xsecCalcConfig, "enableEventMcThrow", enableEventMcThrow);
+ 
+   auto writeBinDataFct = [&](bool throwNormPar_) {
+-    for( auto& xsec : crossSectionDataList ){
+-    // one throw per normaliser per toy, shared by all bins
++    // [ICARUS patch] one throw per normaliser (by name) per toy, shared by all bins
++    // AND by all cross-section entries (as in gundam commit 16407237 and our issue-1005 patch).
+     std::map<std::string, double> normThrowList{};
++    for( auto& xsec : crossSectionDataList ){
+ 
+       xsec.branchBinsData.resetCurrentByteOffset();
+       for( int iBin = 0 ; iBin < xsec.samplePtr->getHistogram().getNbBins() ; iBin++ ){

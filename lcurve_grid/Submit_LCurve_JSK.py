@@ -2,10 +2,12 @@
 # Run on the GPVM, after MakeCovMat_JSK.C and the config tar.
 # python3 Submit_LCurve_JSK.py           -> prints the jobsub commands only
 # python3 Submit_LCurve_JSK.py --submit  -> submits
+# add --pair <name> to do only one pair
 import os, sys
 
 DoSUBMIT = '--submit' in sys.argv
 PAIRS = ['dpT_and_dalphaT', 'muon_angle_and_opening_angle']
+if '--pair' in sys.argv: PAIRS = [sys.argv[sys.argv.index('--pair') + 1]]
 START, STOP, STEP = -1.20, 1.00, 0.001      # Jaesung: MakeCovMat.C / MakeConfigs.py
 CHUNK = 10                                  # lambdas per job
 NThreads = 4

@@ -20,5 +20,7 @@ while todo:
             for r in re.findall(r'\$\{GUNDAM_CONFIG_DIR\}/([^"\' ,\]\n]+)', line): todo.append(r.strip())
 for d, _, fs in os.walk('Configs_ParameterSet/TemplateParameters/lcurve'):
     seen.update(os.path.join(d, x) for x in fs)
+for d, _, fs in os.walk('Configs_ParameterSet/TemplateParameters/lcurve_jsk'):   # Jaesung-style matrices (MakeCovMat_JSK.C)
+    seen.update(os.path.join(d, x) for x in fs)
 open(sys.argv[1], 'w').write('\n'.join(sorted(seen)) + '\n')
 print(len(seen), 'files; MISSING:', sorted(missing) if missing else 'none')

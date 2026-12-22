@@ -1,0 +1,37 @@
+#outputFolder: "${GUNDAM_CONFIG_DIR}/output/"
+minGundamVersion: 1.9.0
+
+fitterEngineConfig:
+
+  minimizerConfig: "${GUNDAM_CONFIG_DIR}/Configs_Minimizer/default_minimizer.yaml"
+
+  likelihoodInterfaceConfig:
+
+    jointProbabilityConfig:
+      type: "StatCovariance"
+
+    propagatorConfig:
+      parametersManagerConfig:
+        # toy fits, as Jaesung's RunGUNDAM.py (261012) with ForSimFitToy = True
+        DoNotThrowSignalTemplateParameter: true
+        parameterSetList: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSetList/parameterSetList_true_dpT_and_dalphaT_containedOnly_sumReg_lnN.yaml"
+      fitSampleSetConfig: "${GUNDAM_CONFIG_DIR}/Configs_FitSampleSet/fitSamples_reco_dpT_and_dalphaT_containedOnly.yaml"
+
+      showEventBreakdown: true
+      debugPrintLoadedEvents: true
+
+    # toy fits, as Jaesung's RunGUNDAM.py (261012) with ForSimFitToy = True
+    enableStatThrowInToys: true
+    enableEventMcThrow: false
+    throwAsimovFitParameters: true
+    IsSimFitToy: true
+
+    dataSetList: "${GUNDAM_CONFIG_DIR}/Configs_DataSetList/dataSetListConfig_RealData_dpT_and_dalphaT.yaml"
+    plotGeneratorConfig: "${GUNDAM_CONFIG_DIR}/Configs_PlotGenerator/plotConfigs_reco_dpT_and_dalphaT.yaml"
+
+  enablePca: true
+
+  pcaDeltaChi2Threshold: 1E-4
+
+  enablePreFitScan: false
+  enablePostFitScan: false   # as his base_configs/config_Fitter.yaml

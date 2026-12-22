@@ -3,7 +3,7 @@
 #   - totalLikelihoodAtBestFit, statLikelihoodAtBestFit, penaltyLikelihoodAtBestFit (bestFitStats)
 #   - llhPenalty of every parameter set (bestFitStats, one column per set, spaces -> underscores)
 #   - per sample: his GetChi2Gauss = sum (Data - MC)^2 / Data over the post-fit histograms
-#     FitterEngine/postFit/samples/histograms/<sample>/<variable>/{Data,MC}_TH1D
+#     FitterEngine/postFit/samples/histograms/<sample>/<variable>/{Data,MC}_TH1D, converted to event counts (x bin width)
 # The script that wrote his toyfit_LLHs_*.csv is not in his repo; this one reads the same quantities.
 # Fit status columns are kept; no toy is removed (his cells do not cut on status).
 # Usage on the GPVM:  python3 make_toyfit_summary_jsk.py <pair>
@@ -37,8 +37,13 @@ def read_one(args):
                 samp = samp.split(';')[0]
                 for var in f[f'{base}/{samp}'].keys(recursive=False):
                     var = var.split(';')[0]
-                    d = f[f'{base}/{samp}/{var}/Data_TH1D'].values()
-                    m = f[f'{base}/{samp}/{var}/MC_TH1D'].values()
+                    hd = f[f'{base}/{samp}/{var}/Data_TH1D']
+                    w = np.diff(hd.axis().edges())
+                    # our reco plot configs have rescaleAsBinWidth: true (GUNDAM PlotGenerator.cpp divides each bin by its
+                    # width); his reco plot configs have rescaleAsBinWidth: false, so his histograms are event counts.
+                    # Multiply by the width to get counts back.
+                    d = hd.values() * w
+                    m = f[f'{base}/{samp}/{var}/MC_TH1D'].values() * w
                     row[f'gauss_{samp}'] = float(np.sum((d - m)**2 / d))
                     row[f'nzero_{samp}'] = int(np.sum(d <= 0))
             return row

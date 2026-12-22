@@ -1,0 +1,3 @@
+# N-minus-X (noSyst), from parameterSetList_true_muon_angle_and_opening_angle_sumReg_lnN.yaml
+- "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/TemplateParameters/parameterSet_true_muon_angle_sumReg_lnN.yaml"
+- "${GUNDAM_CONFIG_DIR}/Configs_ParameterSet/TemplateParameters/parameterSet_true_opening_angle_sumReg_lnN.yaml"

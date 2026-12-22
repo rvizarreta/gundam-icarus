@@ -9,7 +9,7 @@ LAMBDA = {                                   # log10 lambda, Notebooks/DrawLCurv
 }
 PAIRS = list(LAMBDA)
 if '--pair' in sys.argv: PAIRS = [sys.argv[sys.argv.index('--pair') + 1]]
-TAGS = ['all', 'noDetG4', 'noXsecBkgd', 'noXsecSignal', 'noFlux']   # his FullSyst, DetectorAndGEANT4, xsecBkgd, xsecSignal, Flux
+TAGS = ['all', 'noDetG4', 'noXsecBkgd', 'noXsecSignal', 'noFlux', 'noSyst']   # his FullSyst, DetectorAndGEANT4, xsecBkgd, xsecSignal, Flux, NoSyst
 if '--tag' in sys.argv: TAGS = [sys.argv[sys.argv.index('--tag') + 1]]
 NThreads, NToys, Seed = 8, 10000, 1          # Jaesung RunGUNDAM_NminusOne.py (261012): -t 8, NToys = 10000, -s 1
 RUNCONFIG = 'Asimov_dataPOT_NminusX_jsk'

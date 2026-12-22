@@ -1,9 +1,10 @@
 # N-minus-X configs for the joint fits, following Jaesung Kim's RunGUNDAM_NminusOne.py
 # (gundam_configs 435f443, run_configs/261012_FixFluxIntegralThrow_AndBB; categories of the 261012 version):
 #   all (FullSyst), noDetG4 (DetectorAndGEANT4), noXsecBkgd (xsecBkgd: signal GENIE dials only, no BackgroundFit),
-#   noXsecSignal (xsecSignal: background GENIE dials only), noFlux (Flux).
+#   noXsecSignal (xsecSignal: background GENIE dials only), noFlux (Flux),
+#   noSyst (NoSyst, template sets only; in his 260311 version, not in 261012; paper Sec. VI stat-only component).
 #   Asimov at the data POT, StatCovariance, template matrices at the L-curve lambda (set by the grid job).
-# Flux integral in calcXsec: thrown in every category except noFlux (his 260311 version of the same script:
+# Flux integral in calcXsec: thrown in every category except noFlux and noSyst (his 260311 version of the same script:
 #   NoNormSmearing for Flux, SmearFlux otherwise; our flux treatment is kept, decision of 21 Dec 2026).
 # His N-minus-Flux list also drops the Cosmic Slice set; we have no such set.
 # Run from gundam-icarus/configs on the Mac:  python3 ../lcurve_grid/make_nminusx_jsk_configs.py
@@ -22,6 +23,7 @@ DROP = {
   'noXsecBkgd':   ['BackgroundFit/parameterSet_backgroundFit_true_w_binbybin.yaml'],
   'noXsecSignal': [],
   'noFlux':       ['Flux/parameterSet_Flux.yaml'],
+  'noSyst':       [],
 }
 SWAP_GENIE = {'noXsecBkgd': 'parameterSet_GENIE_Signal.yaml', 'noXsecSignal': 'parameterSet_GENIE_Bkgd.yaml'}
 RC = 'Asimov_dataPOT_NminusX_jsk'
@@ -48,6 +50,9 @@ for P, c in PAIRS.items():
             line = f'- "${{GUNDAM_CONFIG_DIR}}/Configs_ParameterSet/{d}"\n'
             assert lst.count(line) == 1, (P, tag, d)
             lst = lst.replace(line, '')
+        if tag == 'noSyst':                       # his NminusOne/NoSyst lists: the two template sets only
+            lst = ''.join(l for l in base.splitlines(True) if 'TemplateParameters/' in l and not l.lstrip().startswith('#'))
+            assert lst.count('\n') == 2, lst
         if tag in SWAP_GENIE:
             assert lst.count(GENIE) == 1
             lst = lst.replace(GENIE, GENIE.replace('parameterSet_GENIE.yaml', SWAP_GENIE[tag]))
@@ -58,7 +63,7 @@ for P, c in PAIRS.items():
         f = f.replace(f'Configs_ParameterSetList/{c["psl"]}.yaml', f'Configs_ParameterSetList/{pslname}.yaml')
         assert f'dataSetListConfig_Asimov_dataPOT_{P}.yaml' in f and pslname + '.yaml' in f
         k = calc0.replace(f'Configs_ParameterSetList/{c["psl"]}.yaml', f'Configs_ParameterSetList/{pslname}.yaml')
-        if tag == 'noFlux':
+        if tag in ('noFlux', 'noSyst'):
             k = k.replace(f'Configs_FitSampleSet/{c["fs"]}.yaml', f'Configs_FitSampleSet/{c["fs"]}_noFluxInt.yaml')
             assert '_noFluxInt.yaml' in k
         assert pslname + '.yaml' in k

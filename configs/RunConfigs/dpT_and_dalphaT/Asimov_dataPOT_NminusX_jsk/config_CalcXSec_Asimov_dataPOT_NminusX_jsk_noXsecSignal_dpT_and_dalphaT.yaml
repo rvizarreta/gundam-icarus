@@ -1,0 +1,27 @@
+# N-minus-X (noXsecSignal) for dpT_and_dalphaT: made by lcurve_grid/make_nminusx_jsk_configs.py from RealData_lnN_jsk
+#outputFolder: "${GUNDAM_CONFIG_DIR}/output/"
+minGundamVersion: 1.9.0
+
+xsecCalcConfig:
+  enableStatThrowInToys: true
+  enableEventMcThrow: true
+
+fitterEngineConfig:
+
+  minimizerConfig: "${GUNDAM_CONFIG_DIR}/Configs_Minimizer/default_minimizer.yaml"
+
+  likelihoodInterfaceConfig:
+
+    # as Jaesung's base_configs/config_CalcXsec.yaml (gundam_configs 435f443, run_configs/261012_FixFluxIntegralThrow_AndBB):
+    # SkipInitialLLHCalc, and the fit's likelihood (StatCovariance for the joint fits)
+    SkipInitialLLHCalc: true
+
+    jointProbabilityConfig:
+      type: "StatCovariance"
+
+    propagatorConfig:
+      parametersManagerConfig:
+        parameterSetList: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSetList/parameterSetList_true_dpT_and_dalphaT_containedOnly_sumReg_lnN_NX_noXsecSignal.yaml"
+      fitSampleSetConfig: "${GUNDAM_CONFIG_DIR}/Configs_FitSampleSet/fitSamples_true_dpT_and_dalphaT_containedOnly.yaml"
+
+    dataSetList: "${GUNDAM_CONFIG_DIR}/Configs_DataSetList/dataSetListConfig_True_dpT_and_dalphaT.yaml"

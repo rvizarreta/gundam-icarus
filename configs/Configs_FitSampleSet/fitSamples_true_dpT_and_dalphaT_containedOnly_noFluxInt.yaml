@@ -1,0 +1,40 @@
+fitSampleList:
+  - name: "True_dpT_XS"
+    isEnabled: true
+    binning: "${GUNDAM_CONFIG_DIR}/binnings/binning_true_dpT_contained.txt"
+
+    selectionCuts: "true_leading_primary_muon_momentum<0.8"
+
+    dataSets: ["ICARUS_NuMI_1muNp0pi_signal"]
+    parameterSetName: "Template Parameter true_dpT_lp_genie contained"
+    yAxis: "#frac{d #sigma}{d #delta p_{T}} #frac{cm^{2}}{(MeV/c)Ar}"
+    normaliseParameterList:
+      - name: "Constant flux"
+        isEnabled: true
+
+        meanValue: 5.191500e+11
+        stdDev: 0
+
+      - name: "Number of targets"
+        meanValue: 4.721444e+30
+        stdDev: 9.4281120e+27
+
+  - name: "True_dalphaT_XS"
+    isEnabled: true
+    binning: "${GUNDAM_CONFIG_DIR}/binnings/binning_true_dalphaT_deg_contained.txt"
+
+    selectionCuts: "true_leading_primary_muon_momentum<0.8"
+
+    dataSets: ["ICARUS_NuMI_1muNp0pi_signal__dalphaT"]
+    parameterSetName: "Template Parameter true_dalphaT_deg contained"
+    yAxis: "#frac{d #sigma}{d #delta #alpha_{T}} #frac{cm^{2}}{deg Ar}"
+    normaliseParameterList:
+      - name: "Constant flux"
+        isEnabled: true
+
+        meanValue: 5.191500e+11
+        stdDev: 0
+
+      - name: "Number of targets"
+        meanValue: 4.721444e+30
+        stdDev: 9.4281120e+27

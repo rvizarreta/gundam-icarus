@@ -6,6 +6,8 @@ import re, os, sys
 PAIRS = ['dpT_and_dalphaT', 'muon_angle_and_opening_angle']
 RCS = ['RealData', 'RealData_lnN', 'RealData_lnN_jsk', 'RealData_lnN_jsk_toy', 'FakeData_SignalX1p0', 'FakeData_SignalX1p2']
 todo = [f'RunConfigs/{p}/{rc}/config_{k}_{rc}_{p}.yaml' for p in PAIRS for rc in RCS for k in ('Fitter', 'CalcXSec')]
+todo += [f'RunConfigs/{p}/Asimov_dataPOT_NminusX_jsk/config_{k}_Asimov_dataPOT_NminusX_jsk_{t}_{p}.yaml'   # make_nminusx_jsk_configs.py
+         for p in PAIRS for t in ('all', 'noDetG4', 'noXsecBkgd', 'noXsecSignal', 'noFlux') for k in ('Fitter', 'CalcXSec')]
 seen, missing = set(), set()
 while todo:
     f = todo.pop()

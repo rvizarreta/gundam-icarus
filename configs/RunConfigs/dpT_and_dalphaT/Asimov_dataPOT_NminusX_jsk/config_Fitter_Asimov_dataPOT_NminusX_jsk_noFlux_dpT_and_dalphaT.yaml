@@ -1,0 +1,34 @@
+# N-minus-X (noFlux) for dpT_and_dalphaT: made by lcurve_grid/make_nminusx_jsk_configs.py from RealData_lnN_jsk
+#outputFolder: "${GUNDAM_CONFIG_DIR}/output/"
+minGundamVersion: 1.9.0
+
+fitterEngineConfig:
+
+  minimizerConfig: "${GUNDAM_CONFIG_DIR}/Configs_Minimizer/default_minimizer.yaml"
+
+  likelihoodInterfaceConfig:
+
+    jointProbabilityConfig:
+      type: "StatCovariance"
+
+    propagatorConfig:
+      parametersManagerConfig:
+        parameterSetList: "${GUNDAM_CONFIG_DIR}/Configs_ParameterSetList/parameterSetList_true_dpT_and_dalphaT_containedOnly_sumReg_lnN_NX_noFlux.yaml"
+      fitSampleSetConfig: "${GUNDAM_CONFIG_DIR}/Configs_FitSampleSet/fitSamples_reco_dpT_and_dalphaT_containedOnly.yaml"
+
+      showEventBreakdown: true
+      debugPrintLoadedEvents: true
+
+    enableStatThrowInToys: false
+    enableEventMcThrow: false
+    throwAsimovFitParameters: false
+
+    dataSetList: "${GUNDAM_CONFIG_DIR}/Configs_DataSetList/dataSetListConfig_Asimov_dataPOT_dpT_and_dalphaT.yaml"
+    plotGeneratorConfig: "${GUNDAM_CONFIG_DIR}/Configs_PlotGenerator/plotConfigs_reco_dpT_and_dalphaT.yaml"
+
+  enablePca: true
+
+  pcaDeltaChi2Threshold: 1E-4
+
+  enablePreFitScan: false
+  enablePostFitScan: true

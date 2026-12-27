@@ -3,7 +3,7 @@
 import os, sys
 
 DoSUBMIT = '--submit' in sys.argv
-LAMBDA = {'dpT_and_dalphaT': '-1.099', 'muon_angle_and_opening_angle': '-0.027'}   # same as the data fit
+LAMBDA = {'dpT_and_dalphaT': '0.520', 'muon_angle_and_opening_angle': '-0.027'}   # same as the data fit (Submit_Final_JSK.py)
 PAIRS = list(LAMBDA)
 if '--pair' in sys.argv: PAIRS = [sys.argv[sys.argv.index('--pair') + 1]]
 NTOYFITS = int(sys.argv[sys.argv.index('--ntoys') + 1]) if '--ntoys' in sys.argv else None
@@ -21,7 +21,8 @@ here = os.path.dirname(os.path.abspath(__file__))
 NJOBS = (NTOYFITS + CHUNK - 1) // CHUNK
 
 for P in PAIRS:
-    print(f'{P}: log10 lambda = {LAMBDA[P]}, {NTOYFITS} toy fits in {NJOBS} jobs of {CHUNK}')
+    TAG = 'L' + LAMBDA[P].replace('-', 'm').replace('.', 'p')
+    print(f'{P}: log10 lambda = {LAMBDA[P]}, {NTOYFITS} toy fits in {NJOBS} jobs of {CHUNK}, output {SCAN}/{P}/{TAG}')
     cmd = f'''jobsub_submit \\
 -G icarus \\
 --role=Analysis \\
@@ -35,7 +36,7 @@ for P in PAIRS:
 --expected-lifetime 12h \\
 -N {NJOBS} \\
 "file://{here}/grid_executable_toyfit_jsk.sh" \\
---dest {PNFS}/output/{SCAN}/{P} \\
+--dest {PNFS}/output/{SCAN}/{P}/{TAG} \\
 --gundamTar {gundam_Tar} \\
 --configTar {config_Tar} \\
 --inputFile {input_File} \\

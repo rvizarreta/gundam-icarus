@@ -6,15 +6,17 @@
 #     FitterEngine/postFit/samples/histograms/<sample>/<variable>/{Data,MC}_TH1D, converted to event counts (x bin width)
 # The script that wrote his toyfit_LLHs_*.csv is not in his repo; this one reads the same quantities.
 # Fit status columns are kept; no toy is removed (his cells do not cut on status).
-# Usage on the GPVM:  python3 make_toyfit_summary_jsk.py <pair>
+# Usage on the GPVM:  python3 make_toyfit_summary_jsk.py <pair> <lambda tag, e.g. L0p520>
 import sys, glob, os, re
 import numpy as np, pandas as pd, uproot
 from multiprocessing import Pool
 
-PAIR = sys.argv[1]
-TOYDIR = f'/pnfs/icarus/scratch/users/rvizarr/lcurve/output/jsk_toyfit/{PAIR}'
-DATAFIT = glob.glob(f'/pnfs/icarus/scratch/users/rvizarr/lcurve/output/jsk_final/{PAIR}/RealData_lnN_jsk_{PAIR}_L*.root')[0]
-OUT = f'/exp/icarus/data/users/rvizarr/gundam/toyfit_jsk/toyfit_summary_{PAIR}.csv'
+PAIR, TAG = sys.argv[1], sys.argv[2]
+TOYDIR = f'/pnfs/icarus/scratch/users/rvizarr/lcurve/output/jsk_toyfit/{PAIR}/{TAG}'
+if not os.path.isdir(TOYDIR):   # toys of 22 Dec (Lm1p099, Lm0p027) were written directly in the pair folder
+    TOYDIR = os.path.dirname(TOYDIR)
+DATAFIT = f'/pnfs/icarus/scratch/users/rvizarr/lcurve/output/jsk_final/{PAIR}/RealData_lnN_jsk_{PAIR}_{TAG}.root'
+OUT = f'/exp/icarus/data/users/rvizarr/gundam/toyfit_jsk/toyfit_summary_{PAIR}_{TAG}.csv'
 
 def read_one(args):
     path, itoy = args

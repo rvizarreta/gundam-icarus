@@ -408,6 +408,7 @@ def plot_both_matrices(
     show_group_boundaries=False,
     subtitle='__default__',
     hist_style=True,
+    tick_labels=None,
 ):
     """
     Plot the covariance and correlation matrices stacked vertically.
@@ -463,6 +464,9 @@ def plot_both_matrices(
         Format of the histogram plots (fonts, fixed margins, header with the DATA box, bold
         colour bar label). The figure is sized to its content: figsize gives the largest
         width and height it may take. Set False for the old format.
+    tick_labels : list of str, optional
+        Labels for the rows/columns, one per bin of the full matrix (before bin_range).
+        Default None: labels taken from the TH2D axis.
 
     Returns
     -------
@@ -480,6 +484,10 @@ def plot_both_matrices(
     print(f"Full matrix size: {n_full}×{n_full}")
 
     labels_full = _extract_labels(cov_hist, n_full)
+    if tick_labels is not None:
+        if len(tick_labels) != n_full:
+            raise ValueError(f"tick_labels has {len(tick_labels)} entries; the matrix has {n_full} bins.")
+        labels_full = list(tick_labels)
 
     # ── Optional reordering by ParameterSet group (no visual grouping,
     #    just a permutation of rows/columns) ────────────────────────────────

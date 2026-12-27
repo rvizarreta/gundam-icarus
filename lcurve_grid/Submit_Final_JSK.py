@@ -3,8 +3,8 @@
 import os, sys
 
 DoSUBMIT = '--submit' in sys.argv
-LAMBDA = {                                   # log10 lambda, Notebooks/DrawLCurve_JSK.ipynb, 21 Dec 2026
-    'dpT_and_dalphaT': '-1.099',
+LAMBDA = {                                   # log10 lambda, max curvature over the full scan, Notebooks/DrawLCurve_JSK.ipynb, 27 Dec 2026
+    'dpT_and_dalphaT': '0.520',              # was -1.099 (max curvature restricted to lambda < 1)
     'muon_angle_and_opening_angle': '-0.027',
 }
 PAIRS = list(LAMBDA)

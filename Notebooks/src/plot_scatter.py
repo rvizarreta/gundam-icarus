@@ -76,7 +76,7 @@ def _wrap_axis_label(fig, label, max_len_in, fontsize=12, weight='bold'):
 def _plot_scatter_hist_style(bin_centers, bin_widths, bin_edges_array, bin_values, bin_errors,
                              is_y_errors, xlabel, ylabel, title_line1, label, hline_nuisance,
                              figsize, pot, prior, margins, subtitle=None, strip_true=True,
-                             legend_in_header=False):
+                             legend_in_header=False, ylim_factor=1.6, show_grid=True, hline_value=None):
     """
     Scatter / cross-section plot in the design of the histogram plots
     (plot_gundam_stacked): DejaVu Sans, fixed margins in inches, ticks on all four
@@ -135,9 +135,18 @@ def _plot_scatter_hist_style(bin_centers, bin_widths, bin_edges_array, bin_value
         y_max_candidates = [np.max(bin_values + bin_errors)]
         if prior is not None:
             y_max_candidates.append(np.max(prior_values + prior_errors))
-        ax.set_ylim(0, np.max(y_max_candidates) * 1.6)
+        ax.set_ylim(0, np.max(y_max_candidates) * ylim_factor)
 
-        if hline_nuisance:
+        if hline_nuisance and hline_value is not None:
+            # Reference line at hline_value (e.g. 0 for log-normal parameters) and a y range
+            # symmetric around it that holds every point with its error, negative values included.
+            ax.axhline(y=hline_value, color='black', linestyle='--', linewidth=1.0, alpha=0.8)
+            dev = [np.max(np.abs(bin_values + s * bin_errors - hline_value)) for s in (-1, 1)]
+            if prior is not None:
+                dev += [np.max(np.abs(prior_values + s * prior_errors - hline_value)) for s in (-1, 1)]
+            half = max(dev) * ylim_factor
+            ax.set_ylim(hline_value - half, hline_value + half)
+        elif hline_nuisance:
             ax.axhline(y=1, color='black', linestyle='--', linewidth=1.0, alpha=0.8)
             # Centre the line at y = 1 vertically: symmetric range around 1 that contains
             # the range used so far (0 to 1.6 x the tallest point).
@@ -145,7 +154,7 @@ def _plot_scatter_hist_style(bin_centers, bin_widths, bin_edges_array, bin_value
             half = max(hi - 1.0, 1.0 - lo)
             ax.set_ylim(1.0 - half, 1.0 + half)
 
-        ax.grid(True)          # dashed light-gray lines from the histogram style (_STYLE_RC)
+        ax.grid(show_grid)     # dashed light-gray lines from the histogram style (_STYLE_RC)
         ax.set_axisbelow(True)
         ax.minorticks_on()
         ax.tick_params(axis='both', which='major', labelsize=12, size=8, width=2,
@@ -226,7 +235,8 @@ def plot_scatter(filename, is_cross_section, hist_path, xlabel, ylabel, bin_edge
                        prior_color='salmon', prior_alpha=0.6,
                        hist_style=None, margins=(0.75, 0.20, 0.53, 0.50),
                        subtitle='__default__', legend_in_header=False,
-                       binary_grid_files=None, binary_grid_hist_path=None):
+                       binary_grid_files=None, binary_grid_hist_path=None, ylim_factor=1.6,
+                       show_grid=True, hline_value=None):
     """
     Plot cross-section data from a ROOT file with error bars.
 
@@ -302,6 +312,15 @@ def plot_scatter(filename, is_cross_section, hist_path, xlabel, ylabel, bin_edge
         include the grid term. Default None: no change.
     binary_grid_hist_path : str, optional
         Histogram path inside the grid files. Default: same as hist_path.
+    ylim_factor : float, optional
+        Top of the y axis, as a multiple of the tallest point plus its error (hist_style only).
+        Default 1.6. Raise it to leave more room for the legend table.
+    show_grid : bool, optional
+        Draw the dashed background grid (hist_style only). Default True.
+    hline_value : float, optional
+        With hline_nuisance, draw the reference line at this value, with a y range symmetric
+        around it that holds every point and its error (hist_style only); e.g. 0.0 for
+        log-normal parameters. Default None: line at 1, as before.
 
     Returns
     -------
@@ -397,7 +416,9 @@ def plot_scatter(filename, is_cross_section, hist_path, xlabel, ylabel, bin_edge
         fig, ax = _plot_scatter_hist_style(bin_centers, bin_widths, bin_edges_array, bin_values,
                                            bin_errors, is_y_errors, xlabel, ylabel, title_line1,
                                            label, hline_nuisance, figsize, pot, prior, margins, subtitle,
-                                           strip_true=True, legend_in_header=legend_in_header)
+                                           strip_true=True, legend_in_header=legend_in_header,
+                                           ylim_factor=ylim_factor, show_grid=show_grid,
+                                           hline_value=hline_value)
         return fig, ax, bin_values_raw, bin_errors_raw
 
     # Create the plot
